@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django Tutorial — From Zero to First Page</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0a0b14;
+    --bg2: #10121f;
+    --bg3: #16192e;
+    --card: #1a1d35;
+    --border: #2a2d4a;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+    --cyan: #22d3ee;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --red: #f87171;
+    --white: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f0c29, #1a0a2e, #24243e);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(167,139,250,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(34,211,238,0.10) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 .g1 { color: var(--purple); }
+  .hero h1 .g2 { color: var(--cyan); }
+  .hero h1 .g3 { color: var(--green); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 1.8rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── NAV PILLS ── */
+  .nav-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .nav-pill:hover { color: var(--white); border-color: var(--purple); background: rgba(167,139,250,0.1); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+  .main { padding: 3rem 0 5rem; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 3.5rem; scroll-margin-top: 64px; }
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-bubble {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .s1 .step-bubble { background: rgba(167,139,250,0.2); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .s2 .step-bubble { background: rgba(34,211,238,0.15); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
+  .s3 .step-bubble { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+  .s4 .step-bubble { background: rgba(250,204,21,0.15); color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .s5 .step-bubble { background: rgba(251,146,60,0.15); color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .s6 .step-bubble { background: rgba(244,114,182,0.15); color: var(--pink); border: 1px solid rgba(244,114,182,0.3); }
+  .s7 .step-bubble { background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+  .section-title { font-size: 1.35rem; font-weight: 700; color: var(--white); }
+  .section-desc { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .card p strong { color: var(--white); font-weight: 600; }
+
+  /* ── ANALOGY ── */
+  .analogy {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .analogy.orange { background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.25); }
+  .analogy.cyan   { background: rgba(34,211,238,0.07); border: 1px solid rgba(34,211,238,0.2); }
+  .analogy.green  { background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); }
+  .analogy.purple { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.25); }
+  .analogy-icon { font-size: 22px; flex-shrink: 0; }
+  .analogy-text { font-size: 13.5px; line-height: 1.65; }
+  .analogy.orange .analogy-text { color: #fcd9b5; }
+  .analogy.cyan .analogy-text   { color: #a5f3fc; }
+  .analogy.green .analogy-text  { color: #bbf7d0; }
+  .analogy.purple .analogy-text { color: #ddd6fe; }
+  .analogy-text strong { font-weight: 700; }
+
+  /* ── TIP ── */
+  .tip {
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 0.85rem 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .tip.blue   { border-color: var(--blue);   background: rgba(96,165,250,0.08);   color: #bae6fd; }
+  .tip.green  { border-color: var(--green);  background: rgba(74,222,128,0.07);   color: #bbf7d0; }
+  .tip.yellow { border-color: var(--yellow); background: rgba(250,204,21,0.08);   color: #fef08a; }
+  .tip strong { font-weight: 700; }
+
+  /* ── MVT DIAGRAM ── */
+  .mvt {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+    margin: 1.25rem 0;
+  }
+  .mvt-box {
+    border-radius: 12px;
+    padding: 1.1rem;
+    text-align: center;
+  }
+  .mvt-box.model    { background: rgba(74,222,128,0.08);  border: 1px solid rgba(74,222,128,0.3); }
+  .mvt-box.view     { background: rgba(96,165,250,0.08);  border: 1px solid rgba(96,165,250,0.3); }
+  .mvt-box.template { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.3); }
+  .mvt-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 5px; }
+  .mvt-box.model .mvt-label    { color: var(--green); }
+  .mvt-box.view .mvt-label     { color: var(--blue); }
+  .mvt-box.template .mvt-label { color: var(--purple); }
+  .mvt-icon { font-size: 26px; margin: 4px 0; }
+  .mvt-desc { font-size: 12px; line-height: 1.5; margin-top: 4px; }
+  .mvt-box.model .mvt-desc    { color: #86efac; }
+  .mvt-box.view .mvt-desc     { color: #93c5fd; }
+  .mvt-box.template .mvt-desc { color: #c4b5fd; }
+  .mvt-arrow { color: var(--dim); font-size: 22px; text-align: center; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 0.85rem 0;
+  }
+  .code-top {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lang-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .lang-bash   { background: rgba(34,211,238,0.15);  color: var(--cyan); }
+  .lang-python { background: rgba(74,222,128,0.15);  color: var(--green); }
+  .code-file { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--muted); }
+  .code-body {
+    padding: 1.1rem 1.25rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kw   { color: #c084fc; }
+  .fn   { color: #4ade80; }
+  .str  { color: #fbbf24; }
+  .cm   { color: #475569; font-style: italic; }
+  .var  { color: #67e8f9; }
+  .imp  { color: #fb923c; font-weight: 600; }
+  .num  { color: #a78bfa; }
+  .cmd  { color: #67e8f9; }
+  .ok   { color: #4ade80; }
+  .prompt { color: #334155; user-select: none; }
+
+  /* ── GRID 2COL ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .mvt { grid-template-columns: 1fr; }
+    .mvt-arrow { transform: rotate(90deg); }
+    .nav-pill { font-size: 12px; padding: 4px 10px; }
+  }
+  .method-card {
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+  }
+  .method-card.rec {
+    background: rgba(74,222,128,0.06);
+    border-color: rgba(74,222,128,0.3);
+  }
+  .method-card.sim {
+    background: rgba(251,146,60,0.06);
+    border-color: rgba(251,146,60,0.3);
+  }
+  .method-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .badge.green  { background: rgba(74,222,128,0.18);  color: var(--green); }
+  .badge.orange { background: rgba(251,146,60,0.18);  color: var(--orange); }
+
+  /* ── FOLDER TREE ── */
+  .tree {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+  .t-dir  { color: var(--cyan); font-weight: 600; }
+  .t-file { color: var(--white); }
+  .t-note { color: var(--dim); font-style: italic; font-size: 12px; }
+  .t-key  { color: var(--orange); font-weight: 600; }
+  .t-new  { color: var(--green); font-weight: 600; }
+
+  /* ── FILE ROW LIST ── */
+  .file-list { display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; }
+  .file-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .file-name {
+    font-family: 'Fira Code', monospace;
+    font-size: 12.5px;
+    color: var(--cyan);
+    font-weight: 600;
+    min-width: 140px;
+    flex-shrink: 0;
+  }
+  .file-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* ── URL FLOW ── */
+  .url-flow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+  .url-box {
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .url-box.browser  { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .url-box.project  { background: rgba(34,211,238,0.12);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .url-box.app      { background: rgba(250,204,21,0.12);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .url-box.viewbox  { background: rgba(74,222,128,0.12);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .url-arrow { color: var(--dim); font-size: 18px; }
+
+  /* ── RESULT PREVIEW ── */
+  .browser-window {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+  .browser-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .b-dots { display: flex; gap: 5px; }
+  .b-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .b-dot.red { background: #f87171; }
+  .b-dot.yellow { background: #facc15; }
+  .b-dot.green { background: #4ade80; }
+  .b-url {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+  }
+  .browser-body {
+    background: #fff;
+    padding: 2rem;
+    text-align: center;
+  }
+  .browser-body h1 { color: #1e293b; font-size: 2rem; font-weight: 900; }
+  .browser-body p  { color: #64748b; margin-top: 0.5rem; }
+
+  /* ── SUMMARY CHIPS ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+  .chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .chip.purple { background: rgba(167,139,250,0.18); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .chip.cyan   { background: rgba(34,211,238,0.15);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .chip.green  { background: rgba(74,222,128,0.15);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .chip.yellow { background: rgba(250,204,21,0.15);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .chip.orange { background: rgba(251,146,60,0.15);  color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .chip.pink   { background: rgba(244,114,182,0.15); color: var(--pink);   border: 1px solid rgba(244,114,182,0.3); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .footer-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .footer-title span { color: var(--purple); }
+  .footer p { color: var(--muted); font-size: 14px; }
+  .footer .chips { justify-content: center; margin-top: 1.25rem; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🐍 Python Web Framework</div>
+  <h1><span class="g1">Learn</span> <span class="g2">Django</span> <span class="g3">from Scratch</span></h1>
+  <p>A beginner-friendly guide — simple English, colorful examples, zero confusion. Written for school students!</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" style="color:var(--purple)">7</div><div class="lbl">Topics Covered</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--cyan)">3</div><div class="lbl">Key Files</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--green)">1</div><div class="lbl">First Web Page</div></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <a class="nav-pill" href="#s1">01 What is Django</a>
+  <a class="nav-pill" href="#s2">02 MVT Pattern</a>
+  <a class="nav-pill" href="#s3">03 Installation</a>
+  <a class="nav-pill" href="#s4">04 Project Structure</a>
+  <a class="nav-pill" href="#s5">05 Create App</a>
+  <a class="nav-pill" href="#s6">06 URL Routing</a>
+  <a class="nav-pill" href="#s7">07 Views & Response</a>
+</nav>
+
+<div class="container main">
+
+  <!-- S1 — WHAT IS DJANGO -->
+  <div class="section s1" id="s1">
+    <div class="section-header">
+      <div class="step-bubble">01</div>
+      <div>
+        <div class="section-title">What is Django?</div>
+        <div class="section-desc">A free Python toolkit for building websites fast</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Django is a <strong>free, open-source Python framework</strong> that helps you build websites quickly. Instead of writing everything from zero, Django gives you ready-made tools — like LEGO bricks you can snap together to build a website in hours instead of months.</p>
+    </div>
+    <div class="analogy orange">
+      <span class="analogy-icon">🍔</span>
+      <div class="analogy-text"><strong>Think of a restaurant:</strong> The waiter takes your order (URL), the chef cooks it (View), the recipe is stored (Model), and the plate presentation is the Template. Django organizes your code the same clean way!</div>
+    </div>
+    <div class="tip blue"><strong>Fun fact:</strong> Instagram, Pinterest, and Disqus are all built with Django. You're learning the same tool used by millions of developers worldwide!</div>
+  </div>
+
+  <!-- S2 — MVT -->
+  <div class="section s2" id="s2">
+    <div class="section-header">
+      <div class="step-bubble">02</div>
+      <div>
+        <div class="section-title">Django Architecture — MVT Pattern</div>
+        <div class="section-desc">Model → View → Template: the three pillars</div>
+      </div>
+    </div>
+    <div class="mvt">
+      <div class="mvt-box model">
+        <div class="mvt-label">Model</div>
+        <div class="mvt-icon">🗄️</div>
+        <div class="mvt-desc">Stores your data in a database. Like a notebook that remembers everything.</div>
+      </div>
+      <div class="mvt-arrow">↔</div>
+      <div class="mvt-box view">
+        <div class="mvt-label">View</div>
+        <div class="mvt-icon">⚙️</div>
+        <div class="mvt-desc">The brain! Gets data from Model and sends it to Template. Written in Python.</div>
+      </div>
+      <div class="mvt-arrow">↔</div>
+      <div class="mvt-box template">
+        <div class="mvt-label">Template</div>
+        <div class="mvt-icon">🎨</div>
+        <div class="mvt-desc">The face of your website. HTML files that show data beautifully in the browser.</div>
+      </div>
+    </div>
+    <div class="analogy purple">
+      <span class="analogy-icon">🏫</span>
+      <div class="analogy-text"><strong>School analogy:</strong> <strong>Model</strong> = School records (stores student data). <strong>View</strong> = Teacher (processes and decides what to show). <strong>Template</strong> = Notice board (displays information to everyone).</div>
+    </div>
+    <div class="tip green"><strong>Flow:</strong> User visits a URL → Django matches it → View runs Python code → Template shows HTML in the browser. That's the full journey!</div>
+  </div>
+
+  <!-- S3 — INSTALLATION -->
+  <div class="section s3" id="s3">
+    <div class="section-header">
+      <div class="step-bubble">03</div>
+      <div>
+        <div class="section-title">Installation &amp; Setup</div>
+        <div class="section-desc">Two ways — with virtual environment (recommended) or without</div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="method-card rec">
+        <div class="method-title"><span class="badge green">✓ Recommended</span> With Virtualenv</div>
+        <div class="analogy green" style="margin:0 0 0.85rem">
+          <span class="analogy-icon">📦</span>
+          <div class="analogy-text" style="font-size:12.5px"><strong>Like a lunch box</strong> — keeps this project's libraries separate from other projects.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-top"><span class="lang-tag lang-bash">bash</span></div>
+          <div class="code-body"><span class="prompt">$ </span><span class="cmd">python -m venv myenv</span>
+
+<span class="cm"># Windows activate:</span>
+<span class="prompt">$ </span><span class="cmd">myenv\Scripts\activate</span>
+
+<span class="cm"># Mac/Linux activate:</span>
+<span class="prompt">$ </span><span class="cmd">source myenv/bin/activate</span>
+
+<span class="cm"># Install Django:</span>
+<span class="prompt">$ </span><span class="cmd">pip install django</span></div>
+        </div>
+      </div>
+      <div class="method-card sim">
+        <div class="method-title"><span class="badge orange">Simple</span> Without Virtualenv</div>
+        <div class="analogy orange" style="margin:0 0 0.85rem">
+          <span class="analogy-icon">🛒</span>
+          <div class="analogy-text" style="font-size:12.5px"><strong>Global install</strong> — quick for beginners, but packages may clash later across projects.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-top"><span class="lang-tag lang-bash">bash</span></div>
+          <div class="code-body"><span class="cm"># Just one command:</span>
+<span class="prompt">$ </span><span class="cmd">pip install django</span>
+
+<span class="cm"># Verify it worked:</span>
+<span class="prompt">$ </span><span class="cmd">python -m django --version</span>
+
+<span class="cm"># You'll see something like:</span>
+<span class="ok">4.2.7</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span><span class="code-file">Create and run your project</span></div>
+      <div class="code-body"><span class="cm"># Create project — standard command:</span>
+<span class="prompt">$ </span><span class="cmd">django-admin startproject mysite</span>
+
+<span class="cm"># Alternative (also works!):</span>
+<span class="prompt">$ </span><span class="cmd">python -m django startproject mysite</span>
+
+<span class="prompt">$ </span><span class="cmd">cd mysite</span>
+<span class="prompt">$ </span><span class="cmd">python manage.py runserver</span>
+
+<span class="cm"># Open browser → http://127.0.0.1:8000  🎉</span></div>
+    </div>
+  </div>
+
+  <!-- S4 — PROJECT STRUCTURE -->
+  <div class="section s4" id="s4">
+    <div class="section-header">
+      <div class="step-bubble">04</div>
+      <div>
+        <div class="section-title">Django Project Structure</div>
+        <div class="section-desc">What all the auto-generated files and folders actually do</div>
+      </div>
+    </div>
+    <div class="tree">
+<span class="t-dir">mysite/</span>                   <span class="t-note">← your whole project lives here</span>
+│
+├── <span class="t-dir">mysite/</span>               <span class="t-note">← project config folder</span>
+│   ├── <span class="t-file">__init__.py</span>      <span class="t-note">← tells Python this is a package</span>
+│   ├── <span class="t-key">settings.py</span>     <span class="t-note">← all settings 🔧 most important!</span>
+│   ├── <span class="t-key">urls.py</span>         <span class="t-note">← main URL directory (project level)</span>
+│   ├── <span class="t-file">asgi.py</span>         <span class="t-note">← for deployment (advanced)</span>
+│   └── <span class="t-file">wsgi.py</span>         <span class="t-note">← for deployment (advanced)</span>
+│
+└── <span class="t-key">manage.py</span>             <span class="t-note">← your command remote control</span>
+    </div>
+    <div class="file-list">
+      <div class="file-row"><span class="file-name">manage.py</span><span class="file-desc">Your Swiss Army knife. Use it to run the server, create apps, set up the database, and run tests. You'll type this filename every day.</span></div>
+      <div class="file-row"><span class="file-name">settings.py</span><span class="file-desc">The control panel of your entire project. Database config, installed apps, time zone, language, and more — all here.</span></div>
+      <div class="file-row"><span class="file-name">urls.py</span><span class="file-desc">The front door directory. When someone visits a page URL, Django checks this file first to decide where to send them.</span></div>
+      <div class="file-row"><span class="file-name">wsgi.py / asgi.py</span><span class="file-desc">Only needed when deploying to the internet. Beginners don't touch these — Django handles them automatically.</span></div>
+    </div>
+  </div>
+
+  <!-- S5 — CREATE APP -->
+  <div class="section s5" id="s5">
+    <div class="section-header">
+      <div class="step-bubble">05</div>
+      <div>
+        <div class="section-title">Create a Django App</div>
+        <div class="section-desc">Projects contain apps — like a school has different classrooms</div>
+      </div>
+    </div>
+    <div class="analogy cyan">
+      <span class="analogy-icon">🏫</span>
+      <div class="analogy-text"><strong>Project vs App:</strong> A Django project is like a school building. Apps are individual classrooms — math class, science class, library. Each app handles one specific feature of your website.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span></div>
+      <div class="code-body"><span class="cm"># Create an app called "home":</span>
+<span class="prompt">$ </span><span class="cmd">python manage.py startapp home</span></div>
+    </div>
+    <div class="tree" style="margin:1rem 0">
+<span class="t-dir">mysite/</span>
+├── <span class="t-dir">mysite/</span>               <span class="t-note">← project config (same as before)</span>
+├── <span class="t-new">home/</span>                 <span class="t-note">← 🆕 your brand new app!</span>
+│   ├── <span class="t-key">views.py</span>         <span class="t-note">← write your Python functions here ⭐</span>
+│   ├── <span class="t-key">models.py</span>        <span class="t-note">← describe your database tables</span>
+│   ├── <span class="t-file">admin.py</span>         <span class="t-note">← register models for admin panel</span>
+│   ├── <span class="t-file">apps.py</span>          <span class="t-note">← app configuration</span>
+│   ├── <span class="t-file">tests.py</span>         <span class="t-note">← write tests for your code</span>
+│   └── <span class="t-file">migrations/</span>     <span class="t-note">← database change history</span>
+└── <span class="t-key">manage.py</span>
+    </div>
+    <div class="tip yellow"><strong>Don't forget!</strong> After creating an app, you MUST add it to <code style="font-family:'Fira Code',monospace; font-size:12px">INSTALLED_APPS</code> in <code style="font-family:'Fira Code',monospace; font-size:12px">settings.py</code> — otherwise Django completely ignores it!</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">mysite/settings.py</span></div>
+      <div class="code-body">INSTALLED_APPS = [
+    <span class="str">'django.contrib.admin'</span>,
+    <span class="str">'django.contrib.auth'</span>,
+    <span class="str">'django.contrib.contenttypes'</span>,
+    <span class="str">'django.contrib.sessions'</span>,
+    <span class="str">'django.contrib.messages'</span>,
+    <span class="str">'django.contrib.staticfiles'</span>,
+    <span class="imp"><span class="str">'home'</span>,</span>   <span class="cm">← ADD THIS LINE — your app name</span>
+]
+
+<span class="cm"># Other useful settings:</span>
+<span class="var">LANGUAGE_CODE</span> = <span class="str">'en-us'</span>
+<span class="var">TIME_ZONE</span>     = <span class="str">'Asia/Kolkata'</span>
+<span class="var">DEBUG</span>         = <span class="kw">True</span>    <span class="cm"># show errors while developing</span></div>
+    </div>
+  </div>
+
+  <!-- S6 — URL ROUTING -->
+  <div class="section s6" id="s6">
+    <div class="section-header">
+      <div class="step-bubble">06</div>
+      <div>
+        <div class="section-title">URL Routing</div>
+        <div class="section-desc">Project urls.py → App urls.py → views.py function</div>
+      </div>
+    </div>
+    <div class="analogy orange">
+      <span class="analogy-icon">📮</span>
+      <div class="analogy-text"><strong>URLs are like a postal system:</strong> The project <code style="font-family:'Fira Code',monospace">urls.py</code> is the main post office. The app <code style="font-family:'Fira Code',monospace">urls.py</code> is the local post office. <code style="font-family:'Fira Code',monospace">views.py</code> is the final house where the letter is delivered.</div>
+    </div>
+    <div class="url-flow">
+      <div class="url-box browser">🌐 Browser</div>
+      <div class="url-arrow">→</div>
+      <div class="url-box project">mysite/urls.py<br><small style="font-weight:400;opacity:0.8">project level</small></div>
+      <div class="url-arrow">→</div>
+      <div class="url-box app">home/urls.py<br><small style="font-weight:400;opacity:0.8">app level</small></div>
+      <div class="url-arrow">→</div>
+      <div class="url-box viewbox">views.py<br><small style="font-weight:400;opacity:0.8">runs function</small></div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">mysite/urls.py — project level (edit this file)</span></div>
+      <div class="code-body"><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> django.urls <span class="kw">import</span> path, <span class="imp">include</span>  <span class="cm">← add "include" here</span>
+
+urlpatterns = [
+    path(<span class="str">'admin/'</span>, admin.site.urls),
+
+    <span class="cm"># When user visits "/"  →  go check home app's urls.py</span>
+    path(<span class="str">''</span>, <span class="imp">include</span>(<span class="str">'home.urls'</span>)),   <span class="cm">← ADD THIS LINE</span>
+]</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">home/urls.py — CREATE this file inside home folder!</span></div>
+      <div class="code-body"><span class="kw">from</span> django.urls <span class="kw">import</span> path
+<span class="kw">from</span> . <span class="kw">import</span> views   <span class="cm">← "." means "from this same folder"</span>
+
+urlpatterns = [
+    <span class="cm"># ""       → homepage  → visits /</span>
+    path(<span class="str">''</span>,        views.<span class="fn">homepage</span>, name=<span class="str">'homepage'</span>),
+
+    <span class="cm"># "about/" → about     → visits /about/</span>
+    path(<span class="str">'about/'</span>, views.<span class="fn">about</span>,    name=<span class="str">'about'</span>),
+]</div>
+    </div>
+    <div class="tip green"><strong>Key point:</strong> Django <strong>does not</strong> create <code style="font-family:'Fira Code',monospace;font-size:12px">home/urls.py</code> for you. You must create this file manually inside the home folder!</div>
+  </div>
+
+  <!-- S7 — VIEWS -->
+  <div class="section s7" id="s7">
+    <div class="section-header">
+      <div class="step-bubble">07</div>
+      <div>
+        <div class="section-title">Views &amp; HttpResponse</div>
+        <div class="section-desc">Python functions that return content to the browser</div>
+      </div>
+    </div>
+    <div class="analogy cyan">
+      <span class="analogy-icon">👨‍🍳</span>
+      <div class="analogy-text"><strong>A view function is like a chef:</strong> The URL tells Django which chef to call. The chef (view function) prepares a dish and returns it. The simplest dish is an <strong>HttpResponse</strong> — just text or HTML sent straight to the browser.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">home/views.py</span></div>
+      <div class="code-body"><span class="kw">from</span> django.http <span class="kw">import</span> HttpResponse
+
+<span class="cm"># Runs when user visits  →  /</span>
+<span class="kw">def</span> <span class="fn">homepage</span>(request):
+    <span class="kw">return</span> HttpResponse(<span class="str">"&lt;h1&gt;Welcome to My Website!&lt;/h1&gt;"</span>)
+
+<span class="cm"># Runs when user visits  →  /about/</span>
+<span class="kw">def</span> <span class="fn">about</span>(request):
+    <span class="kw">return</span> HttpResponse(<span class="str">"&lt;h1&gt;About Us&lt;/h1&gt;&lt;p&gt;We love Django!&lt;/p&gt;"</span>)</div>
+    </div>
+    <p style="color:var(--muted); font-size:13.5px; margin:0.75rem 0;">This is what the browser shows when you visit <code style="font-family:'Fira Code',monospace; color:var(--cyan)">http://127.0.0.1:8000/</code>:</p>
+    <div class="browser-window">
+      <div class="browser-bar">
+        <div class="b-dots">
+          <div class="b-dot red"></div>
+          <div class="b-dot yellow"></div>
+          <div class="b-dot green"></div>
+        </div>
+        <div class="b-url">http://127.0.0.1:8000/</div>
+      </div>
+      <div class="browser-body">
+        <h1>Welcome to My Website!</h1>
+        <p>Your first Django page — built with just 3 lines of Python!</p>
+      </div>
+    </div>
+    <div class="tip blue"><strong>The "request" parameter</strong> is passed by Django automatically — it holds information about the visitor (their browser, IP address, form data, etc.). You don't create it; Django gives it to every view function for free!</div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">You've learned Django <span>basics!</span> 🎉</div>
+  <p>MVT pattern → Installation → Project structure → Apps → Settings → URL routing → Views & HttpResponse</p>
+  <div class="chips">
+    <span class="chip purple">MVT Pattern</span>
+    <span class="chip cyan">Virtual Environments</span>
+    <span class="chip green">Project Structure</span>
+    <span class="chip yellow">settings.py</span>
+    <span class="chip orange">URL Routing</span>
+    <span class="chip pink">HttpResponse</span>
+  </div>
+</footer>
+
+</body>
+</html>

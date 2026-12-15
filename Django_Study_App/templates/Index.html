@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django Course — Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0a0b14;
+    --bg2: #10121f;
+    --bg3: #16192e;
+    --card: #1a1d35;
+    --border: #2a2d4a;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+    --cyan: #22d3ee;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --red: #f87171;
+    --white: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f0c29, #1a0a2e, #24243e);
+    padding: 5rem 2rem 3.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(167,139,250,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(34,211,238,0.10) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 .g1 { color: var(--purple); }
+  .hero h1 .g2 { color: var(--cyan); }
+  .hero h1 .g3 { color: var(--green); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 1.8rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+  .main { padding: 3.5rem 0 5rem; }
+
+  .section-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.6rem;
+  }
+  .section-heading {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── ROADMAP FLOW ── */
+  .roadmap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin-bottom: 5rem;
+    padding: 1.5rem;
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .road-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    width: 130px;
+  }
+  .road-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .road-title { font-size: 12.5px; font-weight: 700; }
+  .road-sub { font-size: 10.5px; color: var(--dim); }
+  .road-arrow { color: var(--dim); font-size: 20px; flex-shrink: 0; margin: 0 2px; }
+  @media (max-width: 900px) {
+    .road-arrow { transform: rotate(90deg); margin: 4px 0; }
+    .roadmap { flex-direction: column; }
+  }
+
+  .r1 .road-num { background: rgba(167,139,250,0.2); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .r2 .road-num { background: rgba(96,165,250,0.18);  color: var(--blue);   border: 1px solid rgba(96,165,250,0.35); }
+  .r3 .road-num { background: rgba(74,222,128,0.18);  color: var(--green);  border: 1px solid rgba(74,222,128,0.35); }
+  .r4 .road-num { background: rgba(250,204,21,0.18);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.35); }
+  .r5 .road-num { background: rgba(251,146,60,0.18);  color: var(--orange); border: 1px solid rgba(251,146,60,0.35); }
+  .r6 .road-num { background: rgba(244,114,182,0.18); color: var(--pink);   border: 1px solid rgba(244,114,182,0.35); }
+
+  /* ── CARD GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.6rem 1.5rem;
+    text-decoration: none;
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .topic-card:hover { transform: translateY(-4px); }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .c1::before { background: var(--purple); }
+  .c2::before { background: var(--blue); }
+  .c3::before { background: var(--green); }
+  .c4::before { background: var(--yellow); }
+  .c5::before { background: var(--orange); }
+  .c6::before { background: var(--pink); }
+  .c1:hover { border-color: rgba(167,139,250,0.5); }
+  .c2:hover { border-color: rgba(96,165,250,0.5); }
+  .c3:hover { border-color: rgba(74,222,128,0.5); }
+  .c4:hover { border-color: rgba(250,204,21,0.5); }
+  .c5:hover { border-color: rgba(251,146,60,0.5); }
+  .c6:hover { border-color: rgba(244,114,182,0.5); }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .c1 .card-icon { background: rgba(167,139,250,0.15); }
+  .c2 .card-icon { background: rgba(96,165,250,0.15); }
+  .c3 .card-icon { background: rgba(74,222,128,0.15); }
+  .c4 .card-icon { background: rgba(250,204,21,0.15); }
+  .c5 .card-icon { background: rgba(251,146,60,0.15); }
+  .c6 .card-icon { background: rgba(244,114,182,0.15); }
+
+  .card-tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dim);
+  }
+  .card-title { font-size: 1.15rem; font-weight: 800; }
+  .card-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; flex-grow: 1; }
+  .card-cta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 0.4rem;
+  }
+  .c1 .card-cta { color: var(--purple); }
+  .c2 .card-cta { color: var(--blue); }
+  .c3 .card-cta { color: var(--green); }
+  .c4 .card-cta { color: var(--yellow); }
+  .c5 .card-cta { color: var(--orange); }
+  .c6 .card-cta { color: var(--pink); }
+  .card-cta .arrow { transition: transform 0.18s ease; }
+  .topic-card:hover .card-cta .arrow { transform: translateX(4px); }
+
+  .chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.2rem; }
+  .mini-chip {
+    font-family: 'Fira Code', monospace;
+    font-size: 10.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .footer-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .footer-title span { color: var(--purple); }
+  .footer p { color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🐍 Full Course Map</div>
+  <h1><span class="g1">Django</span> <span class="g2">Learning</span> <span class="g3">Path</span></h1>
+  <p>One place to jump between every Django topic — from your first setup to securing an API with tokens. Click any step below to open that page.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" style="color:var(--purple)">6</div><div class="lbl">Topics</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--cyan)">1</div><div class="lbl">Course</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--green)">0→1</div><div class="lbl">Zero to API</div></div>
+  </div>
+</section>
+
+<div class="container main">
+
+  <div class="section-label">The Journey</div>
+  <div class="section-heading">How the topics connect</div>
+
+  <!-- ROADMAP -->
+  <div class="roadmap">
+    <div class="road-step r1">
+      <div class="road-num">1</div>
+      <div class="road-title">Django Setup</div>
+      <div class="road-sub">install &amp; run project</div>
+    </div>
+    <div class="road-arrow">→</div>
+    <div class="road-step r2">
+      <div class="road-num">2</div>
+      <div class="road-title">MVT Pattern</div>
+      <div class="road-sub">how requests flow</div>
+    </div>
+    <div class="road-arrow">→</div>
+    <div class="road-step r3">
+      <div class="road-num">3</div>
+      <div class="road-title">Models &amp; Fields</div>
+      <div class="road-sub">shape your data</div>
+    </div>
+    <div class="road-arrow">→</div>
+    <div class="road-step r4">
+      <div class="road-num">4</div>
+      <div class="road-title">ORM Methods</div>
+      <div class="road-sub">query the database</div>
+    </div>
+    <div class="road-arrow">→</div>
+    <div class="road-step r5">
+      <div class="road-num">5</div>
+      <div class="road-title">Django API</div>
+      <div class="road-sub">serve data as JSON</div>
+    </div>
+    <div class="road-arrow">→</div>
+    <div class="road-step r6">
+      <div class="road-num">6</div>
+      <div class="road-title">Token Auth</div>
+      <div class="road-sub">lock the API down</div>
+    </div>
+  </div>
+
+  <div class="section-label">Pick a Topic</div>
+  <div class="section-heading">All 6 pages in one place</div>
+
+  <!-- CARD GRID -->
+  <div class="grid">
+
+    <a class="topic-card c1" href="{% url 'django_setup_page' %}">
+      <div class="card-top">
+        <div class="card-icon">⚙️</div>
+        <span class="card-tag">01 / SETUP</span>
+      </div>
+      <div class="card-title">Django Setup</div>
+      <div class="card-desc">Install Django, create your first project and app, and run the dev server to see your first page.</div>
+      <div class="chips-row">
+        <span class="mini-chip">pip install django</span>
+        <span class="mini-chip">startproject</span>
+        <span class="mini-chip">runserver</span>
+      </div>
+      <div class="card-cta">Open page <span class="arrow">→</span></div>
+    </a>
+
+    <a class="topic-card c2" href="{% url 'mvt_pattern_page' %}">
+      
+      <div class="card-top">
+        <div class="card-icon">🔁</div>
+        <span class="card-tag">02 / ARCHITECTURE</span>
+      </div>
+      <div class="card-title">MVT Pattern</div>
+      <div class="card-desc">Understand how a request travels through Model, View, and Template — Django's core architecture.</div>
+      <div class="chips-row">
+        <span class="mini-chip">Model</span>
+        <span class="mini-chip">View</span>
+        <span class="mini-chip">Template</span>
+      </div>
+      <div class="card-cta">Open page <span class="arrow">→</span></div>
+    </a>
+
+    <a class="topic-card c3" href="{% url 'django_models_page' %}">
+      <div class="card-top">
+        <div class="card-icon">🗄️</div>
+        <span class="card-tag">03 / DATA</span>
+      </div>
+      <div class="card-title">Models &amp; Fields</div>
+      <div class="card-desc">Every field type Django offers — text, number, date, file, choice, and relationships — with school examples.</div>
+      <div class="chips-row">
+        <span class="mini-chip">CharField</span>
+        <span class="mini-chip">ForeignKey</span>
+        <span class="mini-chip">+10 more</span>
+      </div>
+      <div class="card-cta">Open page <span class="arrow">→</span></div>
+    </a>
+
+    <a class="topic-card c4" href="{% url 'django_orm_methods_page' %}">
+      <div class="card-top">
+        <div class="card-icon">🔎</div>
+        <span class="card-tag">04 / QUERIES</span>
+      </div>
+      <div class="card-title">Django ORM Methods</div>
+      <div class="card-desc">Talk to the database using Python instead of SQL — filter, get, create, update, and delete records.</div>
+      <div class="chips-row">
+        <span class="mini-chip">.filter()</span>
+        <span class="mini-chip">.get()</span>
+        <span class="mini-chip">.create()</span>
+      </div>
+      <div class="card-cta">Open page <span class="arrow">→</span></div>
+    </a>
+
+    <a class="topic-card c5" href="{% url 'django_rest_framework_page' %}">
+      <div class="card-top">
+        <div class="card-icon">🌐</div>
+        <span class="card-tag">05 / API</span>
+      </div>
+      <div class="card-title">Django API</div>
+      <div class="card-desc">Turn your models into a REST API using Django REST Framework, serializers, and viewsets.</div>
+      <div class="chips-row">
+        <span class="mini-chip">DRF</span>
+        <span class="mini-chip">Serializer</span>
+        <span class="mini-chip">JSON</span>
+      </div>
+      <div class="card-cta">Open page <span class="arrow">→</span></div>
+    </a>
+
+    <a class="topic-card c6" href="{% url 'django_token_authentication_page' %}">
+      <div class="card-top">
+        <div class="card-icon">🔐</div>
+        <span class="card-tag">06 / SECURITY</span>
+      </div>
+      <div class="card-title">Token Authentication</div>
+      <div class="card-desc">Protect your API so only logged-in users with a valid token can access or change data.</div>
+      <div class="chips-row">
+        <span class="mini-chip">Token</span>
+        <span class="mini-chip">Authorization header</span>
+        <span class="mini-chip">401 / 403</span>
+      </div>
+      <div class="card-cta">Open page <span class="arrow">→</span></div>
+    </a>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">Your full <span>Django</span> reference, in one hub 🚀</div>
+  <p>Setup → MVT → Models &amp; Fields → ORM Methods → API → Token Authentication</p>
+</footer>
+
+</body>
+</html>

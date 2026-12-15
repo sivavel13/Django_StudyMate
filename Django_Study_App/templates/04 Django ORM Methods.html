@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django ORM Methods — Full CRUD Reference</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0a0b14;
+    --bg2: #10121f;
+    --bg3: #16192e;
+    --card: #1a1d35;
+    --border: #2a2d4a;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+    --cyan: #22d3ee;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --red: #f87171;
+    --white: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f0c29, #1a0a2e, #24243e);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(167,139,250,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(34,211,238,0.10) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 .g1 { color: var(--purple); }
+  .hero h1 .g2 { color: var(--cyan); }
+  .hero h1 .g3 { color: var(--green); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 620px;
+    margin: 0 auto 2.5rem;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 1.8rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── NAV PILLS ── */
+  .nav-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .nav-pill:hover { color: var(--white); border-color: var(--purple); background: rgba(167,139,250,0.1); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+  .main { padding: 3rem 0 5rem; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 3.5rem; scroll-margin-top: 64px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .step-bubble {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .s1 .step-bubble { background: rgba(167,139,250,0.2); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .s2 .step-bubble { background: rgba(34,211,238,0.15); color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .s3 .step-bubble { background: rgba(96,165,250,0.15); color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+  .s4 .step-bubble { background: rgba(74,222,128,0.15); color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .s5 .step-bubble { background: rgba(250,204,21,0.15); color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .s6 .step-bubble { background: rgba(248,113,113,0.15);color: var(--red);    border: 1px solid rgba(248,113,113,0.3); }
+  .section-title { font-size: 1.35rem; font-weight: 700; color: var(--white); font-family: 'Fira Code', monospace; }
+  .section-desc { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+  .op-badge {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-left: auto;
+  }
+  .s1 .op-badge { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+  .s2 .op-badge { background: rgba(34,211,238,0.12);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .s3 .op-badge { background: rgba(96,165,250,0.12);  color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+  .s4 .op-badge { background: rgba(74,222,128,0.12);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .s5 .op-badge { background: rgba(250,204,21,0.12);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .s6 .op-badge { background: rgba(248,113,113,0.12); color: var(--red);    border: 1px solid rgba(248,113,113,0.3); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .card p strong { color: var(--white); font-weight: 600; }
+
+  /* ── ANALOGY ── */
+  .analogy {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .analogy.purple { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.25); }
+  .analogy.cyan   { background: rgba(34,211,238,0.07);  border: 1px solid rgba(34,211,238,0.2); }
+  .analogy.blue   { background: rgba(96,165,250,0.08);  border: 1px solid rgba(96,165,250,0.25); }
+  .analogy.green  { background: rgba(74,222,128,0.07);  border: 1px solid rgba(74,222,128,0.2); }
+  .analogy.yellow { background: rgba(250,204,21,0.08);  border: 1px solid rgba(250,204,21,0.25); }
+  .analogy.red    { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); }
+  .analogy-icon { font-size: 22px; flex-shrink: 0; }
+  .analogy-text { font-size: 13.5px; line-height: 1.65; }
+  .analogy.purple .analogy-text { color: #ddd6fe; }
+  .analogy.cyan .analogy-text   { color: #a5f3fc; }
+  .analogy.blue .analogy-text   { color: #bae6fd; }
+  .analogy.green .analogy-text  { color: #bbf7d0; }
+  .analogy.yellow .analogy-text { color: #fef08a; }
+  .analogy.red .analogy-text    { color: #fecaca; }
+  .analogy-text strong { font-weight: 700; }
+
+  /* ── TIP ── */
+  .tip {
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 0.85rem 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .tip.blue   { border-color: var(--blue);   background: rgba(96,165,250,0.08);  color: #bae6fd; }
+  .tip.green  { border-color: var(--green);  background: rgba(74,222,128,0.07);  color: #bbf7d0; }
+  .tip.yellow { border-color: var(--yellow); background: rgba(250,204,21,0.08);  color: #fef08a; }
+  .tip.pink   { border-color: var(--pink);   background: rgba(244,114,182,0.08); color: #fbcfe8; }
+  .tip strong { font-weight: 700; }
+  .ic { font-family: 'Fira Code', monospace; font-size: 12.5px; background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 4px; }
+
+  /* ── LABEL ── */
+  .label {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    margin: 1rem 0 0.4rem;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 0.4rem 0 0.85rem;
+  }
+  .code-top {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lang-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .lang-python { background: rgba(74,222,128,0.15); color: var(--green); }
+  .code-file { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--muted); }
+  .code-body {
+    padding: 1.1rem 1.25rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kw  { color: #c084fc; }
+  .fn  { color: #4ade80; }
+  .str { color: #fbbf24; }
+  .cm  { color: #475569; font-style: italic; }
+  .var { color: #67e8f9; }
+  .imp { color: #fb923c; font-weight: 600; }
+  .num { color: #a78bfa; }
+
+  /* ── RETURNS PILL ── */
+  .returns {
+    display: inline-block;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 3px 12px;
+    border-radius: 999px;
+    color: var(--muted);
+    margin: 0.2rem 0 0.75rem;
+  }
+  .returns b { color: var(--white); }
+
+  /* ── NOTES LIST ── */
+  .notes { list-style: none; margin: 0.5rem 0 0; }
+  .notes li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .notes li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--cyan);
+    font-family: 'Fira Code', monospace;
+  }
+  .notes li strong { color: var(--white); }
+
+  /* ── SUMMARY TABLE ── */
+  .opts-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .opts-table th, .opts-table td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .opts-table th {
+    background: var(--bg3);
+    color: var(--cyan);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+  .opts-table td { color: var(--muted); }
+  .opts-table td code {
+    font-family: 'Fira Code', monospace;
+    color: var(--yellow);
+    font-size: 12.5px;
+    background: var(--bg3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .opts-table tr:last-child td { border-bottom: none; }
+
+  /* ── CHIPS ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+  .chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-family: 'Fira Code', monospace;
+  }
+  .chip.purple { background: rgba(167,139,250,0.18); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .chip.cyan   { background: rgba(34,211,238,0.15);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .chip.blue   { background: rgba(96,165,250,0.15);  color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+  .chip.green  { background: rgba(74,222,128,0.15);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .chip.yellow { background: rgba(250,204,21,0.15);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .chip.red    { background: rgba(248,113,113,0.15); color: var(--red);    border: 1px solid rgba(248,113,113,0.3); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .footer-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .footer-title span { color: var(--purple); }
+  .footer p { color: var(--muted); font-size: 14px; }
+  .footer .chips { justify-content: center; margin-top: 1.25rem; }
+
+  @media (max-width: 600px) {
+    .nav-pill { font-size: 12px; padding: 4px 10px; }
+    .opts-table { font-size: 12px; }
+    .op-badge { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🧬 Django ORM</div>
+  <h1><span class="g1">Every</span> <span class="g2">CRUD</span> <span class="g3">Method</span></h1>
+  <p>We'll keep using the same <strong style="color:var(--white)">Student</strong> model. Each section below shows the exact syntax, what it returns, and a real example — including <code style="font-family:'Fira Code',monospace;color:var(--cyan)">filter()</code>, the method that separates "read one" from "read some."</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" style="color:var(--purple)">6</div><div class="lbl">Core Methods</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--cyan)">C·R·U·D</div><div class="lbl">Operations</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--green)">1</div><div class="lbl">Student Model</div></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <a class="nav-pill" href="#create">Create</a>
+  <a class="nav-pill" href="#read-all">Read All</a>
+  <a class="nav-pill" href="#read-one">Read One</a>
+  <a class="nav-pill" href="#filter">Filter</a>
+  <a class="nav-pill" href="#update">Update</a>
+  <a class="nav-pill" href="#delete">Delete</a>
+</nav>
+
+<div class="container main">
+
+  <!-- S1 — CREATE -->
+  <div class="section s1" id="create">
+    <div class="section-header">
+      <div class="step-bubble">C</div>
+      <div>
+        <div class="section-title">objects.create()</div>
+        <div class="section-desc">Adds a brand-new row to the table in one step</div>
+      </div>
+      <span class="op-badge">CREATE</span>
+    </div>
+    <div class="card">
+      <p>Builds the object <strong>and</strong> saves it immediately — no separate <code style="font-family:'Fira Code',monospace">.save()</code> call needed.</p>
+    </div>
+    <div class="label">Syntax</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span></div>
+      <div class="code-body"><span class="fn">ModelName</span>.objects.<span class="fn">create</span>(field1=value1, field2=value2)</div>
+    </div>
+    <div class="label">Example</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body"><span class="fn">Student</span>.objects.<span class="fn">create</span>(
+    name=<span class="str">"Priya"</span>,
+    marks=<span class="num">91</span>
+)</div>
+    </div>
+    <div class="returns">returns → <b>the new Student object</b></div>
+    <ul class="notes">
+      <li><strong>No .save() needed</strong> — create() does it for you automatically.</li>
+      <li>Fails if a required field is missing and has no default value.</li>
+    </ul>
+  </div>
+
+  <!-- S2 — READ ALL -->
+  <div class="section s2" id="read-all">
+    <div class="section-header">
+      <div class="step-bubble">R</div>
+      <div>
+        <div class="section-title">objects.all()</div>
+        <div class="section-desc">Fetches every row in the table</div>
+      </div>
+      <span class="op-badge">READ ALL</span>
+    </div>
+    <div class="analogy cyan">
+      <span class="analogy-icon">📖</span>
+      <div class="analogy-text"><strong>Like opening the whole register</strong> and reading every single name inside — nothing is left out.</div>
+    </div>
+    <div class="label">Syntax</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span></div>
+      <div class="code-body"><span class="fn">ModelName</span>.objects.<span class="fn">all</span>()</div>
+    </div>
+    <div class="label">Example</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body">students = <span class="fn">Student</span>.objects.<span class="fn">all</span>()
+<span class="kw">for</span> s <span class="kw">in</span> students:
+    <span class="fn">print</span>(s.name, s.marks)</div>
+    </div>
+    <div class="returns">returns → <b>a QuerySet (list-like) of all Student objects</b></div>
+    <ul class="notes">
+      <li>Use in views to display <strong>every record</strong> in a table or list on a webpage.</li>
+      <li>Can be looped over just like a normal Python list.</li>
+    </ul>
+  </div>
+
+  <!-- S3 — READ ONE -->
+  <div class="section s3" id="read-one">
+    <div class="section-header">
+      <div class="step-bubble">R</div>
+      <div>
+        <div class="section-title">objects.get()</div>
+        <div class="section-desc">Fetches exactly one specific row that matches a condition</div>
+      </div>
+      <span class="op-badge">READ ONE</span>
+    </div>
+    <div class="analogy blue">
+      <span class="analogy-icon">🔍</span>
+      <div class="analogy-text"><strong>Like looking up a single student</strong> by name or ID — you expect to find exactly one match, not zero and not many.</div>
+    </div>
+    <div class="label">Syntax</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span></div>
+      <div class="code-body"><span class="fn">ModelName</span>.objects.<span class="fn">get</span>(field=value)</div>
+    </div>
+    <div class="label">Example</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body">student = <span class="fn">Student</span>.objects.<span class="fn">get</span>(id=<span class="num">3</span>)
+<span class="fn">print</span>(student.name)</div>
+    </div>
+    <div class="returns">returns → <b>a single Student object</b></div>
+    <ul class="notes">
+      <li><strong>Must match exactly one row</strong> — raises <span class="ic">DoesNotExist</span> if none found, or an error if more than one matches.</li>
+      <li>Best used with a unique field like <span class="ic">id</span>.</li>
+    </ul>
+  </div>
+
+  <!-- S4 — FILTER -->
+  <div class="section s4" id="filter">
+    <div class="section-header">
+      <div class="step-bubble">F</div>
+      <div>
+        <div class="section-title">objects.filter()</div>
+        <div class="section-desc">Fetches all rows that match a condition</div>
+      </div>
+      <span class="op-badge">FILTER</span>
+    </div>
+    <div class="analogy green">
+      <span class="analogy-icon">🎯</span>
+      <div class="analogy-text">The middle ground between "one" (<span class="ic">get</span>) and "everything" (<span class="ic">all</span>). Like asking <strong>"show me every student who scored above 80."</strong></div>
+    </div>
+    <div class="label">Syntax</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span></div>
+      <div class="code-body"><span class="fn">ModelName</span>.objects.<span class="fn">filter</span>(field=value)</div>
+    </div>
+    <div class="label">Example</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body"><span class="cm"># All students who scored more than 80</span>
+toppers = <span class="fn">Student</span>.objects.<span class="fn">filter</span>(marks__gt=<span class="num">80</span>)
+
+<span class="cm"># All students named exactly "Kabir"</span>
+matches = <span class="fn">Student</span>.objects.<span class="fn">filter</span>(name=<span class="str">"Kabir"</span>)</div>
+    </div>
+    <div class="returns">returns → <b>a QuerySet (can be empty, one, or many objects)</b></div>
+    <ul class="notes">
+      <li>Never raises an error — if nothing matches, it just returns an <strong>empty list</strong>.</li>
+      <li>Supports lookups like <span class="ic">__gt</span> (greater than), <span class="ic">__lt</span> (less than), <span class="ic">__contains</span>, and more.</li>
+    </ul>
+  </div>
+
+  <!-- S5 — UPDATE -->
+  <div class="section s5" id="update">
+    <div class="section-header">
+      <div class="step-bubble">U</div>
+      <div>
+        <div class="section-title">object.save()</div>
+        <div class="section-desc">Saves changes made to an existing object back into the database</div>
+      </div>
+      <span class="op-badge">UPDATE</span>
+    </div>
+    <div class="analogy yellow">
+      <span class="analogy-icon">✏️</span>
+      <div class="analogy-text">First find it, then change it, then save it — <strong>three separate steps</strong>, just like editing an entry with a pencil and closing the register.</div>
+    </div>
+    <div class="label">Syntax</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span></div>
+      <div class="code-body">obj = <span class="fn">ModelName</span>.objects.<span class="fn">get</span>(field=value)
+obj.field = new_value
+obj.<span class="fn">save</span>()</div>
+    </div>
+    <div class="label">Example</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body">student = <span class="fn">Student</span>.objects.<span class="fn">get</span>(name=<span class="str">"Kabir"</span>)
+student.marks = <span class="num">88</span>
+student.<span class="fn">save</span>()</div>
+    </div>
+    <div class="returns">returns → <b>nothing (None) — it just updates the row in place</b></div>
+    <ul class="notes">
+      <li>If you skip <span class="ic">.save()</span>, the change stays only in Python memory and is <strong>lost</strong>.</li>
+      <li>This runs as <strong>2 database queries</strong>: one to fetch (get), one to save.</li>
+    </ul>
+
+    <div class="tip green"><strong>Faster alternative:</strong> <span class="ic">objects.filter().update()</span> skips fetching the object entirely and updates directly in the database — 1 query instead of 2. It can also update many rows at once.</div>
+    <div class="label">Example — update directly</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body"><span class="cm"># Update one row directly, no get() needed</span>
+<span class="fn">Student</span>.objects.<span class="fn">filter</span>(id=<span class="num">3</span>).<span class="fn">update</span>(marks=<span class="num">88</span>)
+
+<span class="cm"># Update EVERY matching row at once</span>
+<span class="fn">Student</span>.objects.<span class="fn">filter</span>(marks__lt=<span class="num">35</span>).<span class="fn">update</span>(marks=<span class="num">35</span>)</div>
+    </div>
+    <div class="returns">returns → <b>number of rows updated</b></div>
+    <ul class="notes">
+      <li>Use <span class="ic">save()</span> when you need to read or run logic on the object first.</li>
+      <li>Use <span class="ic">filter().update()</span> when you just want to change a value directly — faster, and works on many rows.</li>
+    </ul>
+  </div>
+
+  <!-- S6 — DELETE -->
+  <div class="section s6" id="delete">
+    <div class="section-header">
+      <div class="step-bubble">D</div>
+      <div>
+        <div class="section-title">object.delete()</div>
+        <div class="section-desc">Permanently removes a row from the database</div>
+      </div>
+      <span class="op-badge">DELETE</span>
+    </div>
+    <div class="analogy red">
+      <span class="analogy-icon">🗑️</span>
+      <div class="analogy-text">Find the row first, then delete it — like <strong>erasing a name from the register entirely</strong>, not just crossing it out.</div>
+    </div>
+    <div class="label">Syntax</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span></div>
+      <div class="code-body">obj = <span class="fn">ModelName</span>.objects.<span class="fn">get</span>(field=value)
+obj.<span class="fn">delete</span>()</div>
+    </div>
+    <div class="label">Example</div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">views.py</span></div>
+      <div class="code-body">student = <span class="fn">Student</span>.objects.<span class="fn">get</span>(name=<span class="str">"Meera"</span>)
+student.<span class="fn">delete</span>()</div>
+    </div>
+    <div class="returns">returns → <b>(count_deleted, details_dict)</b></div>
+    <ul class="notes">
+      <li>This action <strong>cannot be undone</strong> — the row is gone from the database.</li>
+      <li>To delete many rows at once: <span class="ic">Student.objects.filter(marks__lt=35).delete()</span></li>
+    </ul>
+    <div class="tip pink"><strong>Rule of thumb:</strong> use <span class="ic">get()</span> when you expect exactly one result, and <span class="ic">filter()</span> when you expect zero, one, or many.</div>
+  </div>
+
+  <!-- SUMMARY TABLE -->
+  <div class="section">
+    <div class="section-header" style="border:none; padding-bottom:0.5rem;">
+      <div>
+        <div class="section-title" style="font-family:'Inter',sans-serif;">Full Method Reference</div>
+        <div class="section-desc">Every method side-by-side, at a glance</div>
+      </div>
+    </div>
+    <table class="opts-table">
+      <tr><th>Operation</th><th>Django Method</th><th>Returns</th><th>Errors if no match?</th></tr>
+      <tr><td>Create</td><td><code>objects.create()</code></td><td>New object</td><td>—</td></tr>
+      <tr><td>Read All</td><td><code>objects.all()</code></td><td>QuerySet (all rows)</td><td>No — empty list</td></tr>
+      <tr><td>Read One</td><td><code>objects.get()</code></td><td>Single object</td><td>Yes — DoesNotExist</td></tr>
+      <tr><td>Filter</td><td><code>objects.filter()</code></td><td>QuerySet (matching rows)</td><td>No — empty list</td></tr>
+      <tr><td>Update</td><td><code>object.save()</code></td><td>None (in-place update)</td><td>—</td></tr>
+      <tr><td>Update (fast)</td><td><code>objects.filter().update()</code></td><td>Number of rows updated</td><td>No — 0 if no match</td></tr>
+      <tr><td>Delete</td><td><code>object.delete()</code></td><td>(count, details)</td><td>—</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">You've mastered Django's <span>ORM CRUD</span> methods! 🎉</div>
+  <p>Create → Read All → Read One → Filter → Update → Delete</p>
+  <div class="chips">
+    <span class="chip purple">objects.create()</span>
+    <span class="chip cyan">objects.all()</span>
+    <span class="chip blue">objects.get()</span>
+    <span class="chip green">objects.filter()</span>
+    <span class="chip yellow">object.save()</span>
+    <span class="chip red">object.delete()</span>
+  </div>
+</footer>
+
+</body>
+</html>

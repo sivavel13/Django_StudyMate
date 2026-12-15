@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building APIs with Django REST Framework</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0a0b14;
+    --bg2: #10121f;
+    --bg3: #16192e;
+    --card: #1a1d35;
+    --border: #2a2d4a;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+    --cyan: #22d3ee;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --red: #f87171;
+    --white: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f0c29, #1a0a2e, #24243e);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(167,139,250,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(34,211,238,0.10) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 .g1 { color: var(--purple); }
+  .hero h1 .g2 { color: var(--cyan); }
+  .hero h1 .g3 { color: var(--green); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 1.8rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── NAV PILLS ── */
+  .nav-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .nav-pill:hover { color: var(--white); border-color: var(--purple); background: rgba(167,139,250,0.1); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+  .main { padding: 3rem 0 5rem; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 3.5rem; scroll-margin-top: 64px; }
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-bubble {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .sc1 .step-bubble { background: rgba(167,139,250,0.2); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .sc2 .step-bubble { background: rgba(34,211,238,0.15); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
+  .sc3 .step-bubble { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+  .sc4 .step-bubble { background: rgba(250,204,21,0.15); color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .sc5 .step-bubble { background: rgba(251,146,60,0.15); color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .sc6 .step-bubble { background: rgba(244,114,182,0.15); color: var(--pink); border: 1px solid rgba(244,114,182,0.3); }
+  .sc7 .step-bubble { background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+  .sc8 .step-bubble { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .sc9 .step-bubble { background: rgba(167,139,250,0.2); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .sc10 .step-bubble { background: rgba(34,211,238,0.15); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
+  .section-title { font-size: 1.35rem; font-weight: 700; color: var(--white); }
+  .section-desc { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .card p strong { color: var(--white); font-weight: 600; }
+
+  /* ── INFO CARD GRID (example cards) ── */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+  .info-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.4rem; transition: border-color 0.2s, transform 0.2s; }
+  .info-card:hover { border-color: var(--purple); transform: translateY(-2px); }
+  .info-card .ic { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .info-card h4 { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 0.4rem; }
+  .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 0; }
+
+  /* ── ANALOGY ── */
+  .analogy {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .analogy.orange { background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.25); }
+  .analogy.cyan   { background: rgba(34,211,238,0.07); border: 1px solid rgba(34,211,238,0.2); }
+  .analogy.green  { background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); }
+  .analogy.purple { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.25); }
+  .analogy-icon { font-size: 22px; flex-shrink: 0; }
+  .analogy-text { font-size: 13.5px; line-height: 1.65; }
+  .analogy.orange .analogy-text { color: #fcd9b5; }
+  .analogy.cyan .analogy-text   { color: #a5f3fc; }
+  .analogy.green .analogy-text  { color: #bbf7d0; }
+  .analogy.purple .analogy-text { color: #ddd6fe; }
+  .analogy-text strong { font-weight: 700; }
+
+  /* ── TIP / CALLOUT ── */
+  .tip {
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 0.85rem 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .tip.blue   { border-color: var(--blue);   background: rgba(96,165,250,0.08);   color: #bae6fd; }
+  .tip.green  { border-color: var(--green);  background: rgba(74,222,128,0.07);   color: #bbf7d0; }
+  .tip.yellow { border-color: var(--yellow); background: rgba(250,204,21,0.08);   color: #fef08a; }
+  .tip.purple { border-color: var(--purple); background: rgba(167,139,250,0.08);  color: #ddd6fe; }
+  .tip.pink   { border-color: var(--pink);   background: rgba(244,114,182,0.08);  color: #fbcfe8; }
+  .tip strong { font-weight: 700; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 0.85rem 0;
+  }
+  .code-top {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lang-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .lang-bash   { background: rgba(34,211,238,0.15);  color: var(--cyan); }
+  .lang-python { background: rgba(74,222,128,0.15);  color: var(--green); }
+  .lang-json   { background: rgba(250,204,21,0.15);  color: var(--yellow); }
+  .code-file { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--muted); flex: 1; }
+  .code-body {
+    padding: 1.1rem 1.25rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kw   { color: #c084fc; }
+  .fn   { color: #4ade80; }
+  .str  { color: #fbbf24; }
+  .cm   { color: #475569; font-style: italic; }
+  .var  { color: #67e8f9; }
+  .imp  { color: #fb923c; font-weight: 600; }
+  .num  { color: #a78bfa; }
+  .cmd  { color: #67e8f9; }
+  .ok   { color: #4ade80; }
+  .cls  { color: #facc15; }
+  .dec  { color: #22d3ee; }
+  .at   { color: #f472b6; font-weight: 600; }
+  .prompt { color: #334155; user-select: none; }
+
+  .copy-btn {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { color: var(--purple); border-color: var(--purple); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  /* ── GRID 2COL ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .nav-pill { font-size: 12px; padding: 4px 10px; }
+  }
+  .method-card {
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+  }
+  .method-card.rec {
+    background: rgba(74,222,128,0.06);
+    border-color: rgba(74,222,128,0.3);
+  }
+  .method-card.sim {
+    background: rgba(251,146,60,0.06);
+    border-color: rgba(251,146,60,0.3);
+  }
+  .method-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .badge.green  { background: rgba(74,222,128,0.18);  color: var(--green); }
+  .badge.orange { background: rgba(251,146,60,0.18);  color: var(--orange); }
+
+  /* ── INLINE CODE ── */
+  .icode { font-family: 'Fira Code', monospace; font-size: 0.85em; color: var(--cyan); }
+
+  /* ── DATA TABLE (endpoint summary) ── */
+  .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 13.5px; }
+  .data-table th {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--muted); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .method-pill {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .method-pill.get   { background: rgba(74,222,128,0.15);  color: var(--green); }
+  .method-pill.post  { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .method-pill.put   { background: rgba(250,204,21,0.15);  color: var(--yellow); }
+  .method-pill.patch { background: rgba(34,211,238,0.15);  color: var(--cyan); }
+  .method-pill.del   { background: rgba(244,114,182,0.15); color: var(--pink); }
+  .url-text { font-family: 'Fira Code', monospace; font-size: 12.5px; color: var(--cyan); }
+  .status-text { font-family: 'Fira Code', monospace; font-size: 12px; }
+
+  ul.plain { margin-left: 1.4rem; margin-bottom: 1rem; line-height: 2; color: var(--muted); font-size: 14px; }
+  ul.plain li code { font-family: 'Fira Code', monospace; }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .footer-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .footer-title span { color: var(--purple); }
+  .footer p { color: var(--muted); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+  .chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .chip.purple { background: rgba(167,139,250,0.18); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .chip.cyan   { background: rgba(34,211,238,0.15);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .chip.green  { background: rgba(74,222,128,0.15);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .chip.yellow { background: rgba(250,204,21,0.15);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .chip.orange { background: rgba(251,146,60,0.15);  color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .chip.pink   { background: rgba(244,114,182,0.15); color: var(--pink);   border: 1px solid rgba(244,114,182,0.3); }
+  .footer .chips { justify-content: center; margin-top: 1.25rem; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🔌 REST API Framework</div>
+  <h1><span class="g1">Building</span> <span class="g2">APIs</span> <span class="g3">with DRF</span></h1>
+  <p>From zero to a fully working CRUD API — step by step with real code, plain English, and zero confusion.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" style="color:var(--purple)">7</div><div class="lbl">Build Steps</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--cyan)">6</div><div class="lbl">API Endpoints</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--green)">1</div><div class="lbl">Full CRUD API</div></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <a class="nav-pill" href="#what">01 What is an API</a>
+  <a class="nav-pill" href="#setup">02 Overview</a>
+  <a class="nav-pill" href="#s1">03 Install</a>
+  <a class="nav-pill" href="#model">04 Model</a>
+  <a class="nav-pill" href="#serial">05 Serializer</a>
+  <a class="nav-pill" href="#views">06 Views</a>
+  <a class="nav-pill" href="#urls">07 URLs</a>
+  <a class="nav-pill" href="#test">08 Test</a>
+  <a class="nav-pill" href="#crud">09 Update &amp; Delete</a>
+  <a class="nav-pill" href="#summary">10 Summary</a>
+</nav>
+
+<div class="container main">
+
+  <!-- S1 — WHAT IS AN API -->
+  <div class="section sc1" id="what">
+    <div class="section-header">
+      <div class="step-bubble">01</div>
+      <div>
+        <div class="section-title">What is an API?</div>
+        <div class="section-desc">The messenger that lets two apps talk to each other</div>
+      </div>
+    </div>
+    <div class="analogy orange">
+      <span class="analogy-icon">🍽️</span>
+      <div class="analogy-text"><strong>Think of a restaurant:</strong> You don't walk into the kitchen and cook your own food. You tell the <strong>waiter</strong> what you want, the waiter goes to the kitchen, and brings back your food. An <strong>API</strong> works the same way — your app sends a request, the API delivers it to the server, and the server sends back the data. You never need to know how the kitchen works inside.</div>
+    </div>
+    <div class="tip green"><strong>Full form:</strong> API = <strong>Application Programming Interface</strong> — in simple words, a messenger that lets two different apps talk to each other.</div>
+
+    <div class="cards-grid">
+      <div class="info-card">
+        <div class="ic">📱</div>
+        <h4>Real Example 1</h4>
+        <p>You open a weather app. The app calls a weather API, which fetches today's temperature from a server and shows it on your screen.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic">🔑</div>
+        <h4>Real Example 2</h4>
+        <p>You click "Login with Google" on a website. That website calls Google's API to check who you are — without seeing your password.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic">🛒</div>
+        <h4>Real Example 3</h4>
+        <p>You pay on Amazon. Amazon calls a payment API (like Razorpay or Stripe) to process your money safely.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p>In this guide we build a <strong>REST API</strong> — the most popular type used on the web today. REST uses simple HTTP methods that tell the server what you want to do.</p>
+    </div>
+
+    <div class="tip purple">
+      <strong>HTTP Methods — what do they mean?</strong><br><br>
+      <span style="color:var(--green)">●</span> <strong>GET</strong> — Read / fetch data &nbsp;&nbsp;
+      <span style="color:var(--purple)">●</span> <strong>POST</strong> — Create new data<br>
+      <span style="color:var(--yellow)">●</span> <strong>PUT</strong> — Update existing data &nbsp;&nbsp;
+      <span style="color:var(--pink)">●</span> <strong>DELETE</strong> — Remove data
+    </div>
+
+    <div class="section-header" style="border:none; margin: 2rem 0 1rem; padding: 0;">
+      <div>
+        <div class="section-title" style="font-size:1.1rem">How does data travel? — Python Object vs JSON</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>When Python stores a book in memory, it is a <strong>Python dictionary</strong>. But you cannot send a Python dictionary over the internet — you need to convert it to <strong>JSON text</strong> first. A <em>serializer</em> does this conversion for you (we build one in Step 03).</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">Python Object — lives in your server's memory</span></div>
+      <div class="code-body"><span class="cm"># This is a Python dictionary — Python understands this</span>
+book = {
+    <span class="str">"id"</span>:        <span class="num">1</span>,
+    <span class="str">"title"</span>:     <span class="str">"The Alchemist"</span>,
+    <span class="str">"author"</span>:    <span class="str">"Paulo Coelho"</span>,
+    <span class="str">"published"</span>: <span class="str">"1988-01-01"</span>,
+    <span class="str">"pages"</span>:     <span class="num">208</span>
+}
+
+<span class="cm"># You can access values like this in Python:</span>
+<span class="fn">print</span>(book[<span class="str">"title"</span>])   <span class="cm"># → The Alchemist</span>
+<span class="fn">print</span>(book[<span class="str">"pages"</span>])   <span class="cm"># → 208</span></div>
+    </div>
+
+    <div class="tip yellow" style="text-align:center">
+      <strong>⬇ Serializer converts Python → JSON &nbsp;&nbsp; (before sending over the internet)</strong><br>
+      <strong>⬆ Serializer converts JSON → Python &nbsp;&nbsp; (when data arrives from browser/app)</strong>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-json">json</span><span class="code-file">travels over the internet — browsers &amp; apps understand this</span></div>
+      <div class="code-body"><span class="cm">// This is JSON — it looks similar to a Python dict, but it is plain TEXT</span>
+{
+    <span class="str">"id"</span>:        <span class="num">1</span>,
+    <span class="str">"title"</span>:     <span class="str">"The Alchemist"</span>,
+    <span class="str">"author"</span>:    <span class="str">"Paulo Coelho"</span>,
+    <span class="str">"published"</span>: <span class="str">"1988-01-01"</span>,
+    <span class="str">"pages"</span>:     <span class="num">208</span>
+}
+
+<span class="cm">// JSON travels as a string across the network.
+// Your browser, Android app, iOS app — everyone can read JSON.
+// Python uses True/False but JSON uses true/false (lowercase).</span></div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="info-card">
+        <div class="ic">🐍</div>
+        <h4>Python Object</h4>
+        <p>Exists only inside your Python program. Fast to use in code. Cannot be sent directly over the internet.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic">📄</div>
+        <h4>JSON</h4>
+        <p>Plain text format. Any language (Python, JavaScript, Java, Swift) can read it. This is what travels between your API and the client.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">flow</span><span class="code-file">How a REST API request works — step by step</span></div>
+      <div class="code-body"><span class="cm"># Step 1 — Browser/App sends a GET request asking for book with id 1</span>
+<span class="dec">GET</span> http://127.0.0.1:8000/api/books/1/
+
+<span class="cm"># Step 2 — Django finds the book in the database (Python object in memory)
+# Step 3 — Serializer converts Python object → JSON text
+# Step 4 — Server sends JSON back as the response</span>
+
+<span class="dec">HTTP/1.1 200 OK</span>
+<span class="kw">Content-Type:</span> application/json
+
+{
+    <span class="str">"id"</span>:        <span class="num">1</span>,
+    <span class="str">"title"</span>:     <span class="str">"The Alchemist"</span>,
+    <span class="str">"author"</span>:    <span class="str">"Paulo Coelho"</span>,
+    <span class="str">"published"</span>: <span class="str">"1988-01-01"</span>,
+    <span class="str">"pages"</span>:     <span class="num">208</span>
+}</div>
+    </div>
+  </div>
+
+  <!-- S2 — OVERVIEW -->
+  <div class="section sc2" id="setup">
+    <div class="section-header">
+      <div class="step-bubble">02</div>
+      <div>
+        <div class="section-title">Building a Web API with DRF</div>
+        <div class="section-desc">Seven steps, one working Books API</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>We'll build a simple <strong>Books API</strong> — create, list, update, and delete books. Follow every step in order.</p>
+    </div>
+    <div class="tip yellow"><strong>Prerequisites:</strong> Python 3.10+, pip, basic Django knowledge, virtual environment activated.</div>
+  </div>
+
+  <!-- S3 — STEP 01 INSTALL -->
+  <div class="section sc3" id="s1">
+    <div class="section-header">
+      <div class="step-bubble">03</div>
+      <div>
+        <div class="section-title">Install Django &amp; Django REST Framework</div>
+        <div class="section-desc">Create a virtual environment, install packages, scaffold the project</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Create a virtual environment, install the packages, and scaffold a Django project with an app.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span></div>
+      <div class="code-body"><span class="cm"># Create &amp; activate virtual environment</span>
+<span class="prompt">$ </span><span class="cmd">python -m venv venv</span>
+<span class="prompt">$ </span><span class="cmd">source venv/bin/activate</span>        <span class="cm"># Windows: venv\Scripts\activate</span>
+
+<span class="cm"># Install packages</span>
+<span class="prompt">$ </span><span class="cmd">pip install django djangorestframework</span>
+
+<span class="cm"># Create project &amp; app</span>
+<span class="prompt">$ </span><span class="cmd">django-admin startproject myproject .</span>
+<span class="prompt">$ </span><span class="cmd">python manage.py startapp books</span></div>
+    </div>
+
+    <p style="color:var(--muted); font-size:14px; margin: 0.75rem 0;">Now register both <code class="icode">rest_framework</code> and your app in <code class="icode">settings.py</code>:</p>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">myproject/settings.py</span></div>
+      <div class="code-body">INSTALLED_APPS = [
+    <span class="str">'django.contrib.admin'</span>,
+    <span class="str">'django.contrib.auth'</span>,
+    <span class="str">'django.contrib.contenttypes'</span>,
+    <span class="str">'django.contrib.sessions'</span>,
+    <span class="str">'django.contrib.messages'</span>,
+    <span class="str">'django.contrib.staticfiles'</span>,
+    <span class="imp"><span class="str">'rest_framework'</span>,</span>   <span class="cm">← add this</span>
+    <span class="imp"><span class="str">'books'</span>,</span>             <span class="cm">← add this</span>
+]</div>
+    </div>
+  </div>
+
+  <!-- S4 — STEP 02 MODEL -->
+  <div class="section sc4" id="model">
+    <div class="section-header">
+      <div class="step-bubble">04</div>
+      <div>
+        <div class="section-title">Create a Model</div>
+        <div class="section-desc">A model maps directly to a database table</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Django model maps directly to a database table. Each field becomes a column.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">books/models.py</span></div>
+      <div class="code-body"><span class="kw">from</span> django.db <span class="kw">import</span> models
+
+<span class="kw">class</span> <span class="cls">Book</span>(<span class="cls">models.Model</span>):
+    title     = models.<span class="fn">CharField</span>(max_length=<span class="num">200</span>)
+    author    = models.<span class="fn">CharField</span>(max_length=<span class="num">100</span>)
+    published = models.<span class="fn">DateField</span>()
+    isbn      = models.<span class="fn">CharField</span>(max_length=<span class="num">13</span>, unique=<span class="kw">True</span>)
+    pages     = models.<span class="fn">IntegerField</span>()
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> self.title
+
+    <span class="kw">class</span> <span class="cls">Meta</span>:
+        ordering = [<span class="str">'-published'</span>]</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span><span class="code-file">run migrations</span></div>
+      <div class="code-body"><span class="prompt">$ </span><span class="cmd">python manage.py makemigrations</span>
+<span class="prompt">$ </span><span class="cmd">python manage.py migrate</span></div>
+    </div>
+  </div>
+
+  <!-- S5 — STEP 03 SERIALIZER -->
+  <div class="section sc5" id="serial">
+    <div class="section-header">
+      <div class="step-bubble">05</div>
+      <div>
+        <div class="section-title">Create a Serializer</div>
+        <div class="section-desc">Converts between Python objects and JSON — and handles validation</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A serializer converts between Python objects and JSON (and back). It also handles validation.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">books/serializers.py</span></div>
+      <div class="code-body"><span class="kw">from</span> rest_framework <span class="kw">import</span> serializers
+<span class="kw">from</span> .models <span class="kw">import</span> <span class="cls">Book</span>
+
+<span class="kw">class</span> <span class="cls">BookSerializer</span>(<span class="cls">serializers.ModelSerializer</span>):
+    <span class="kw">class</span> <span class="cls">Meta</span>:
+        model  = <span class="cls">Book</span>
+        fields = <span class="str">'__all__'</span>   <span class="cm"># include every field</span></div>
+    </div>
+
+    <div class="tip blue"><strong>How it works:</strong> <code class="icode">ModelSerializer</code> inspects your model and auto-generates fields + validators. You can also list specific fields: <code class="icode">fields = ['id', 'title', 'author']</code></div>
+  </div>
+
+  <!-- S6 — STEP 04 VIEWS -->
+  <div class="section sc6" id="views">
+    <div class="section-header">
+      <div class="step-bubble">06</div>
+      <div>
+        <div class="section-title">Create API Views</div>
+        <div class="section-desc">Python functions that receive a request and send back a response</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A <strong>view</strong> is just a Python function that receives a request and sends back a response. We use the <code class="icode">@api_view</code> decorator to tell Django REST Framework which HTTP methods (GET, POST, etc.) that function is allowed to handle.</p>
+    </div>
+
+    <div class="tip yellow"><strong>What is a decorator?</strong> A decorator starts with <code class="icode">@</code> and is placed just above a function. It adds extra powers to that function. Here, <code class="icode">@api_view(['GET', 'POST'])</code> means "this function can handle GET and POST requests".</div>
+
+    <p style="color:var(--muted); font-size:14px; margin: 1rem 0 0.5rem;">We need <strong style="color:var(--white)">two view functions</strong>:</p>
+    <ul class="plain">
+      <li><code class="icode">book_list</code> — handles <span style="color:var(--green)">GET</span> (show all books) and <span style="color:var(--purple)">POST</span> (add a new book)</li>
+      <li><code class="icode">book_detail</code> — handles <span style="color:var(--green)">GET</span>, <span style="color:var(--yellow)">PUT</span>, <span style="color:var(--cyan)">PATCH</span>, and <span style="color:var(--pink)">DELETE</span> for a single book</li>
+    </ul>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">books/views.py</span></div>
+      <div class="code-body"><span class="kw">from</span> <span class="imp">rest_framework.decorators</span> <span class="kw">import</span> <span class="fn">api_view</span>
+<span class="kw">from</span> <span class="imp">rest_framework.response</span>   <span class="kw">import</span> <span class="cls">Response</span>
+<span class="kw">from</span> <span class="imp">rest_framework</span>            <span class="kw">import</span> <span class="fn">status</span>
+<span class="kw">from</span> <span class="imp">.models</span>                   <span class="kw">import</span> <span class="cls">Book</span>
+<span class="kw">from</span> <span class="imp">.serializers</span>              <span class="kw">import</span> <span class="cls">BookSerializer</span>
+
+
+<span class="cm"># ────────────────────────────────────────────────
+#  VIEW 1 — /api/books/
+#  GET  → return the list of all books
+#  POST → create (add) a new book
+# ────────────────────────────────────────────────</span>
+<span class="at">@api_view</span>([<span class="str">'GET'</span>, <span class="str">'POST'</span>])
+<span class="kw">def</span> <span class="fn">book_list</span>(request):
+
+    <span class="cm"># ── GET: someone wants to see all books ──</span>
+    <span class="kw">if</span> request.method == <span class="str">'GET'</span>:
+        books      = <span class="cls">Book</span>.objects.<span class="fn">all</span>()          <span class="cm"># fetch every book from DB</span>
+        serializer = <span class="cls">BookSerializer</span>(books, many=<span class="kw">True</span>)  <span class="cm"># convert to JSON</span>
+        <span class="kw">return</span> <span class="cls">Response</span>(serializer.data)          <span class="cm"># send JSON back</span>
+
+    <span class="cm"># ── POST: someone wants to add a new book ──</span>
+    <span class="kw">if</span> request.method == <span class="str">'POST'</span>:
+        serializer = <span class="cls">BookSerializer</span>(data=request.data)  <span class="cm"># read the sent data</span>
+        <span class="kw">if</span> serializer.<span class="fn">is_valid</span>():                        <span class="cm"># check if data is correct</span>
+            serializer.<span class="fn">save</span>()                            <span class="cm"># save to database</span>
+            <span class="kw">return</span> <span class="cls">Response</span>(serializer.data,
+                            status=status.<span class="fn">HTTP_201_CREATED</span>)  <span class="cm"># 201 = Created ✓</span>
+        <span class="kw">return</span> <span class="cls">Response</span>(serializer.errors,
+                        status=status.<span class="fn">HTTP_400_BAD_REQUEST</span>)  <span class="cm"># 400 = Bad data ✗</span>
+
+
+<span class="cm"># ────────────────────────────────────────────────
+#  VIEW 2 — /api/books/&lt;id&gt;/
+#  GET    → return ONE book by its id
+#  PUT    → replace ALL fields of a book
+#  PATCH  → update SOME fields of a book
+#  DELETE → remove the book
+# ────────────────────────────────────────────────</span>
+<span class="at">@api_view</span>([<span class="str">'GET'</span>, <span class="str">'PUT'</span>, <span class="str">'PATCH'</span>, <span class="str">'DELETE'</span>])
+<span class="kw">def</span> <span class="fn">book_detail</span>(request, pk):
+    <span class="cm"># First, try to find the book with the given id (pk = primary key)</span>
+    <span class="kw">try</span>:
+        book = <span class="cls">Book</span>.objects.<span class="fn">get</span>(pk=pk)
+    <span class="kw">except</span> <span class="cls">Book</span>.<span class="fn">DoesNotExist</span>:
+        <span class="kw">return</span> <span class="cls">Response</span>({<span class="str">'error'</span>: <span class="str">'Book not found'</span>},
+                        status=status.<span class="fn">HTTP_404_NOT_FOUND</span>)  <span class="cm"># 404 = Not found</span>
+
+    <span class="cm"># ── GET: show one book ──</span>
+    <span class="kw">if</span> request.method == <span class="str">'GET'</span>:
+        serializer = <span class="cls">BookSerializer</span>(book)
+        <span class="kw">return</span> <span class="cls">Response</span>(serializer.data)
+
+    <span class="cm"># ── PUT: update ALL fields ──</span>
+    <span class="kw">if</span> request.method == <span class="str">'PUT'</span>:
+        serializer = <span class="cls">BookSerializer</span>(book, data=request.data)
+        <span class="kw">if</span> serializer.<span class="fn">is_valid</span>():
+            serializer.<span class="fn">save</span>()
+            <span class="kw">return</span> <span class="cls">Response</span>(serializer.data)
+        <span class="kw">return</span> <span class="cls">Response</span>(serializer.errors,
+                        status=status.<span class="fn">HTTP_400_BAD_REQUEST</span>)
+
+    <span class="cm"># ── PATCH: update SOME fields only ──</span>
+    <span class="kw">if</span> request.method == <span class="str">'PATCH'</span>:
+        serializer = <span class="cls">BookSerializer</span>(book, data=request.data, partial=<span class="kw">True</span>)
+        <span class="kw">if</span> serializer.<span class="fn">is_valid</span>():
+            serializer.<span class="fn">save</span>()
+            <span class="kw">return</span> <span class="cls">Response</span>(serializer.data)
+        <span class="kw">return</span> <span class="cls">Response</span>(serializer.errors,
+                        status=status.<span class="fn">HTTP_400_BAD_REQUEST</span>)
+
+    <span class="cm"># ── DELETE: remove the book ──</span>
+    <span class="kw">if</span> request.method == <span class="str">'DELETE'</span>:
+        book.<span class="fn">delete</span>()
+        <span class="kw">return</span> <span class="cls">Response</span>(status=status.<span class="fn">HTTP_204_NO_CONTENT</span>)  <span class="cm"># 204 = Deleted ✓</span></div>
+    </div>
+
+    <div class="tip green">
+      <strong>How to read this code — 3 simple rules:</strong><br><br>
+      <strong>1.</strong> Every function gets a <code class="icode">request</code> object — it holds everything the user sent.<br>
+      <strong>2.</strong> We check <code class="icode">request.method</code> to know what the user wants to do.<br>
+      <strong>3.</strong> We always return a <code class="icode">Response(...)</code> — this is what gets sent back to the browser or app.
+    </div>
+
+    <div class="tip purple"><strong>What is <code class="icode">pk</code>?</strong> pk stands for <em>primary key</em> — it is the unique number Django gives every row in the database (1, 2, 3 …). When you visit <code class="icode">/api/books/3/</code>, the <code class="icode">pk</code> value is <strong>3</strong>.</div>
+
+    <p style="color:var(--muted); font-size:14px; margin: 1rem 0 0.5rem;">Also update <code class="icode">books/urls.py</code> to point to the new function names:</p>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">books/urls.py — updated</span></div>
+      <div class="code-body"><span class="kw">from</span> django.urls <span class="kw">import</span> path
+<span class="kw">from</span> . <span class="kw">import</span> views
+
+urlpatterns = [
+    <span class="cm"># No .as_view() needed — these are plain functions!</span>
+    path(<span class="str">'books/'</span>,           views.<span class="fn">book_list</span>,   name=<span class="str">'book-list'</span>),
+    path(<span class="str">'books/&lt;int:pk&gt;/'</span>, views.<span class="fn">book_detail</span>, name=<span class="str">'book-detail'</span>),
+]</div>
+    </div>
+  </div>
+
+  <!-- S7 — STEP 05 URLS -->
+  <div class="section sc7" id="urls">
+    <div class="section-header">
+      <div class="step-bubble">07</div>
+      <div>
+        <div class="section-title">Connect URLs to the Main Project</div>
+        <div class="section-desc">Include the app's urls.py inside the project's urls.py</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>We already created <code class="icode">books/urls.py</code> in Step 04. Now we just tell the main project about it by including it inside <code class="icode">myproject/urls.py</code>.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">myproject/urls.py — main project</span></div>
+      <div class="code-body"><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> django.urls    <span class="kw">import</span> path, <span class="imp">include</span>
+
+urlpatterns = [
+    path(<span class="str">'admin/'</span>,  admin.site.urls),
+    path(<span class="str">'api/'</span>,    <span class="imp">include</span>(<span class="str">'books.urls'</span>)),
+]</div>
+    </div>
+
+    <div class="tip green"><strong>Result:</strong> Your endpoints are now available at <code class="icode">/api/books/</code> and <code class="icode">/api/books/&lt;id&gt;/</code></div>
+  </div>
+
+  <!-- S8 — STEP 06 TEST -->
+  <div class="section sc8" id="test">
+    <div class="section-header">
+      <div class="step-bubble">08</div>
+      <div>
+        <div class="section-title">Test Your API</div>
+        <div class="section-desc">Run the dev server, then test every endpoint</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Run the dev server, then test every endpoint with <code class="icode">curl</code> or Postman.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span></div>
+      <div class="code-body"><span class="prompt">$ </span><span class="cmd">python manage.py runserver</span></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span><span class="code-file">curl examples</span></div>
+      <div class="code-body"><span class="cm"># GET — list all books</span>
+<span class="prompt">$ </span><span class="cmd">curl http://127.0.0.1:8000/api/books/</span>
+
+<span class="cm"># POST — create a book</span>
+<span class="prompt">$ </span><span class="cmd">curl -X POST http://127.0.0.1:8000/api/books/ \</span>
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"title":"Deep Work","author":"Cal Newport","published":"2016-01-05","isbn":"1455586692001","pages":296}'</span>
+
+<span class="cm"># GET — single book</span>
+<span class="prompt">$ </span><span class="cmd">curl http://127.0.0.1:8000/api/books/1/</span></div>
+    </div>
+
+    <div class="tip green"><strong>DRF Browsable API:</strong> Open <code class="icode">http://127.0.0.1:8000/api/books/</code> in your browser — DRF renders a full interactive UI automatically. No Postman needed to get started.</div>
+  </div>
+
+  <!-- S9 — STEP 07 CRUD -->
+  <div class="section sc9" id="crud">
+    <div class="section-header">
+      <div class="step-bubble">09</div>
+      <div>
+        <div class="section-title">API for Update &amp; Delete</div>
+        <div class="section-desc">PUT, PATCH, and DELETE — plus custom validation</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>The <code class="icode">BookDetailView</code> we created already supports PUT, PATCH, and DELETE. Here's how to use them:</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-bash">bash</span><span class="code-file">update &amp; delete</span></div>
+      <div class="code-body"><span class="cm"># PUT — full update (all fields required)</span>
+<span class="prompt">$ </span><span class="cmd">curl -X PUT http://127.0.0.1:8000/api/books/1/ \</span>
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"title":"Deep Work (Updated)","author":"Cal Newport","published":"2016-01-05","isbn":"1455586692001","pages":304}'</span>
+
+<span class="cm"># PATCH — partial update (only changed fields)</span>
+<span class="prompt">$ </span><span class="cmd">curl -X PATCH http://127.0.0.1:8000/api/books/1/ \</span>
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"pages": 310}'</span>
+
+<span class="cm"># DELETE — remove the book</span>
+<span class="prompt">$ </span><span class="cmd">curl -X DELETE http://127.0.0.1:8000/api/books/1/</span></div>
+    </div>
+
+    <p style="color:var(--muted); font-size:14px; margin: 1rem 0 0.5rem;">You can also add custom validation in the serializer:</p>
+
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">books/serializers.py — with validation</span></div>
+      <div class="code-body"><span class="kw">class</span> <span class="cls">BookSerializer</span>(<span class="cls">serializers.ModelSerializer</span>):
+    <span class="kw">class</span> <span class="cls">Meta</span>:
+        model  = <span class="cls">Book</span>
+        fields = <span class="str">'__all__'</span>
+
+    <span class="kw">def</span> <span class="fn">validate_pages</span>(self, value):
+        <span class="kw">if</span> value &lt; <span class="num">1</span>:
+            <span class="kw">raise</span> serializers.<span class="fn">ValidationError</span>(<span class="str">"Pages must be at least 1."</span>)
+        <span class="kw">return</span> value
+
+    <span class="kw">def</span> <span class="fn">validate</span>(self, data):
+        <span class="kw">if</span> data[<span class="str">'title'</span>] == data[<span class="str">'author'</span>]:
+            <span class="kw">raise</span> serializers.<span class="fn">ValidationError</span>(<span class="str">"Title and author cannot be the same."</span>)
+        <span class="kw">return</span> data</div>
+    </div>
+  </div>
+
+  <!-- S10 — SUMMARY -->
+  <div class="section sc10" id="summary">
+    <div class="section-header">
+      <div class="step-bubble">10</div>
+      <div>
+        <div class="section-title">API Endpoints Summary</div>
+        <div class="section-desc">All available endpoints in the Books API with expected responses</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>URL</th>
+            <th>Description</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method-pill get">GET</span></td>
+            <td><span class="url-text">/api/books/</span></td>
+            <td>List all books</td>
+            <td><span class="status-text" style="color:var(--green)">200 OK</span></td>
+          </tr>
+          <tr>
+            <td><span class="method-pill post">POST</span></td>
+            <td><span class="url-text">/api/books/</span></td>
+            <td>Create a new book</td>
+            <td><span class="status-text" style="color:var(--purple)">201 Created</span></td>
+          </tr>
+          <tr>
+            <td><span class="method-pill get">GET</span></td>
+            <td><span class="url-text">/api/books/&lt;id&gt;/</span></td>
+            <td>Retrieve a single book</td>
+            <td><span class="status-text" style="color:var(--green)">200 OK</span></td>
+          </tr>
+          <tr>
+            <td><span class="method-pill put">PUT</span></td>
+            <td><span class="url-text">/api/books/&lt;id&gt;/</span></td>
+            <td>Full update (all fields)</td>
+            <td><span class="status-text" style="color:var(--yellow)">200 OK</span></td>
+          </tr>
+          <tr>
+            <td><span class="method-pill patch">PATCH</span></td>
+            <td><span class="url-text">/api/books/&lt;id&gt;/</span></td>
+            <td>Partial update (some fields)</td>
+            <td><span class="status-text" style="color:var(--cyan)">200 OK</span></td>
+          </tr>
+          <tr>
+            <td><span class="method-pill del">DELETE</span></td>
+            <td><span class="url-text">/api/books/&lt;id&gt;/</span></td>
+            <td>Delete a book</td>
+            <td><span class="status-text" style="color:var(--pink)">204 No Content</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip blue" style="margin-top:1.5rem"><strong>Next steps:</strong> Add authentication (<code class="icode">JWT</code> via <code class="icode">djangorestframework-simplejwt</code>), pagination, filtering with <code class="icode">django-filter</code>, and API documentation with <code class="icode">drf-spectacular</code>.</div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">You've built a full <span>REST API!</span> 🎉</div>
+  <p>What is an API → Setup → Model → Serializer → Views → URL Routing → Testing → Update &amp; Delete</p>
+  <div class="chips">
+    <span class="chip purple">REST</span>
+    <span class="chip cyan">Serializers</span>
+    <span class="chip green">Models</span>
+    <span class="chip yellow">Views</span>
+    <span class="chip orange">URL Routing</span>
+    <span class="chip pink">CRUD</span>
+  </div>
+</footer>
+
+<script>
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('.code-body');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+</script>
+</body>
+</html>

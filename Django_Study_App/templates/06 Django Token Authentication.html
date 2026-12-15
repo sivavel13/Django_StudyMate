@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django Token Authentication — Simple Guide</title>
+
+<style>
+  body {
+    background:#0a0b14;
+    color:#f1f5f9;
+    font-family: Inter, sans-serif;
+    line-height:1.7;
+    margin:0;
+  }
+  .hero {
+    padding:4rem 2rem;
+    text-align:center;
+    background:linear-gradient(135deg,#0f0c29,#1a0a2e,#24243e);
+    border-bottom:1px solid #2a2d4a;
+  }
+  .hero h1 {
+    font-size:3rem;
+    font-weight:900;
+  }
+  .hero p {
+    color:#94a3b8;
+    max-width:600px;
+    margin:1rem auto 0;
+  }
+  .container {
+    max-width:900px;
+    margin:auto;
+    padding:3rem 1.5rem;
+  }
+  .section {
+    margin-bottom:3rem;
+  }
+  .section-title {
+    font-size:1.4rem;
+    font-weight:700;
+    margin-bottom:.5rem;
+  }
+  .section-desc {
+    font-size:14px;
+    color:#94a3b8;
+    margin-bottom:1rem;
+  }
+  .card {
+    background:#1a1d35;
+    border:1px solid #2a2d4a;
+    border-radius:14px;
+    padding:1.3rem 1.6rem;
+    margin-bottom:1rem;
+  }
+  .card p {
+    color:#cbd5f5;
+    font-size:14px;
+  }
+  .analogy {
+    background:rgba(34,211,238,.08);
+    border:1px solid rgba(34,211,238,.3);
+    border-radius:12px;
+    padding:1rem 1.2rem;
+    margin:1rem 0;
+    font-size:13.5px;
+    color:#a5f3fc;
+  }
+  .code-block {
+    background:#070b12;
+    border:1px solid #2a2d4a;
+    border-radius:12px;
+    margin:.8rem 0;
+    overflow:hidden;
+  }
+  .code-top {
+    background:#16192e;
+    padding:8px 14px;
+    font-size:11px;
+    font-weight:700;
+    color:#22d3ee;
+  }
+  pre {
+    margin:0;
+    padding:1.1rem 1.3rem;
+    font-size:13px;
+    color:#cbd5f5;
+    overflow-x:auto;
+  }
+  .tip {
+    background:rgba(74,222,128,.08);
+    border-left:4px solid #4ade80;
+    padding:.7rem 1rem;
+    margin:1rem 0;
+    font-size:13.5px;
+    color:#bbf7d0;
+  }
+  footer {
+    border-top:1px solid #2a2d4a;
+    background:#10121f;
+    text-align:center;
+    padding:2.5rem 1.5rem;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Django Token Authentication</h1>
+  <p>Simple explanation for beginners — API login using tokens, not sessions</p>
+</section>
+
+<div class="container">
+
+<!-- SECTION 1 -->
+<div class="section">
+  <div class="section-title">1️⃣ What is Token Authentication?</div>
+  <div class="section-desc">A secure way to login users in APIs</div>
+
+  <div class="card">
+    <p>
+      Token Authentication means the user logs in once and gets a <strong>token</strong>.
+      This token is sent with every API request instead of username and password.
+    </p>
+  </div>
+
+  <div class="analogy">
+    🪪 <strong>Real-life example:</strong>  
+    Office ID card.  
+    Show it once → enter many times.  
+    Token works the same way.
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section">
+  <div class="section-title">2️⃣ Why Use Token Authentication?</div>
+
+  <div class="card">
+    <p>✔ Best for mobile apps and React apps</p>
+    <p>✔ No cookies or sessions needed</p>
+    <p>✔ More secure for APIs</p>
+  </div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section">
+  <div class="section-title">3️⃣ How Token Authentication Works</div>
+
+  <div class="card">
+    <p>1. User sends username + password</p>
+    <p>2. Django verifies credentials</p>
+    <p>3. Django returns a token</p>
+    <p>4. Client sends token with every request</p>
+  </div>
+
+  <div class="analogy">
+    🔐 Authorization Header example:<br>
+    <strong>Authorization: Token abc123xyz</strong>
+  </div>
+</div>
+
+<!-- SECTION 4 -->
+<div class="section">
+  <div class="section-title">4️⃣ Enable Token Authentication</div>
+
+  <div class="code-block">
+    <div class="code-top">Install Django REST Framework</div>
+<pre>pip install djangorestframework</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top">settings.py</div>
+<pre>INSTALLED_APPS = [
+  'rest_framework',
+  'rest_framework.authtoken',
+]</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top">Run migrations</div>
+<pre>python manage.py migrate</pre>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section">
+  <div class="section-title">5️⃣ Create Token Automatically</div>
+
+  <div class="code-block">
+    <div class="code-top">signals.py</div>
+<pre>from django.conf import settings
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from rest_framework.authtoken.models import Token
+
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def create_token(sender, instance, created, **kwargs):
+    if created:
+        Token.objects.create(user=instance)</pre>
+  </div>
+
+  <div class="tip">
+    Token is created automatically when a new user is created.
+  </div>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section">
+  <div class="section-title">6️⃣ Login API (Get Token)</div>
+
+  <div class="code-block">
+    <div class="code-top">urls.py</div>
+<pre>from rest_framework.authtoken.views import obtain_auth_token
+from django.urls import path
+
+urlpatterns = [
+  path('login/', obtain_auth_token),
+]</pre>
+  </div>
+
+  <div class="analogy">
+    📦 Response example:<br>
+    { "token": "abc123xyz" }
+  </div>
+</div>
+
+<!-- SECTION 7 -->
+<div class="section">
+  <div class="section-title">7️⃣ Protect API with Token</div>
+
+  <div class="code-block">
+    <div class="code-top">views.py</div>
+<pre>from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def profile(request):
+    return Response({"user": request.user.username})</pre>
+  </div>
+
+  <div class="tip">
+    Only users with a valid token can access this API.
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <h2>🎉 You learned Django Token Authentication!</h2>
+  <p>Perfect for APIs, mobile apps, and frontend frameworks</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django — Templates, Models, Views</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+  :root {
+    --bg:#0a0b14;--bg2:#10121f;--bg3:#16192e;--card:#1a1d35;--border:#2a2d4a;
+    --purple:#a78bfa;--blue:#60a5fa;--cyan:#22d3ee;--green:#4ade80;
+    --yellow:#facc15;--orange:#fb923c;--pink:#f472b6;--red:#f87171;
+    --white:#f1f5f9;--muted:#94a3b8;--dim:#475569;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;line-height:1.7;font-size:15px;}
+
+  .hero{background:linear-gradient(135deg,#0f0c29,#1a0a2e,#24243e);padding:4rem 2rem 3rem;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 20% 50%,rgba(244,114,182,0.12) 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 80% 50%,rgba(34,211,238,0.10) 0%,transparent 70%);}
+  .hero-badge{display:inline-block;background:rgba(244,114,182,0.15);border:1px solid rgba(244,114,182,0.4);border-radius:999px;padding:6px 18px;font-size:13px;font-weight:600;color:var(--pink);margin-bottom:1.25rem;position:relative;}
+  .hero h1{font-size:clamp(1.8rem,4vw,3rem);font-weight:900;line-height:1.15;margin-bottom:0.85rem;position:relative;}
+  .c-pink{color:var(--pink);}
+  .c-cyan{color:var(--cyan);}
+  .c-green{color:var(--green);}
+  .c-yellow{color:var(--yellow);}
+  .c-orange{color:var(--orange);}
+  .c-purple{color:var(--purple);}
+  .c-blue{color:var(--blue);}
+  .hero p{color:var(--muted);font-size:1rem;max-width:540px;margin:0 auto 2rem;position:relative;}
+  .hero-steps{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;position:relative;}
+  .h-step{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;}
+
+  .nav-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:sticky;top:0;z-index:100;}
+  .nav-pill{padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:500;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;text-decoration:none;transition:all 0.15s;}
+  .nav-pill:hover{color:var(--white);border-color:var(--pink);background:rgba(244,114,182,0.1);}
+
+  .container{max-width:920px;margin:0 auto;padding:0 1.5rem;}
+  .main{padding:3rem 0 5rem;}
+
+  .section{margin-bottom:3.5rem;scroll-margin-top:60px;}
+  .sec-hdr{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+  .bubble{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;margin-top:2px;}
+  .b-pink  {background:rgba(244,114,182,0.18);color:var(--pink);  border:1px solid rgba(244,114,182,0.35);}
+  .b-cyan  {background:rgba(34,211,238,0.15); color:var(--cyan);  border:1px solid rgba(34,211,238,0.3);}
+  .b-green {background:rgba(74,222,128,0.15); color:var(--green); border:1px solid rgba(74,222,128,0.3);}
+  .b-yellow{background:rgba(250,204,21,0.15); color:var(--yellow);border:1px solid rgba(250,204,21,0.3);}
+  .sec-title{font-size:1.3rem;font-weight:700;color:var(--white);}
+  .sec-desc{font-size:13px;color:var(--muted);margin-top:3px;}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+  .card p{color:var(--muted);font-size:14px;line-height:1.75;}
+  .card p strong{color:var(--white);font-weight:600;}
+
+  .analogy{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:1rem 1.25rem;margin:1rem 0;}
+  .a-orange{background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.25);}
+  .a-cyan  {background:rgba(34,211,238,0.07); border:1px solid rgba(34,211,238,0.2);}
+  .a-green {background:rgba(74,222,128,0.07); border:1px solid rgba(74,222,128,0.2);}
+  .a-pink  {background:rgba(244,114,182,0.08);border:1px solid rgba(244,114,182,0.25);}
+  .a-yellow{background:rgba(250,204,21,0.07); border:1px solid rgba(250,204,21,0.2);}
+  .a-orange .analogy-text{color:#fcd9b5;}
+  .a-cyan   .analogy-text{color:#a5f3fc;}
+  .a-green  .analogy-text{color:#bbf7d0;}
+  .a-pink   .analogy-text{color:#fbcfe8;}
+  .a-yellow .analogy-text{color:#fef08a;}
+  .analogy-icon{font-size:22px;flex-shrink:0;}
+  .analogy-text{font-size:13.5px;line-height:1.65;}
+  .analogy-text strong{font-weight:700;}
+
+  .tip{border-left:3px solid;border-radius:0 8px 8px 0;padding:10px 14px;margin:0.85rem 0;font-size:13.5px;line-height:1.6;}
+  .tip.blue  {border-color:var(--blue);  background:rgba(96,165,250,0.08);  color:#bae6fd;}
+  .tip.green {border-color:var(--green); background:rgba(74,222,128,0.07);  color:#bbf7d0;}
+  .tip.yellow{border-color:var(--yellow);background:rgba(250,204,21,0.08);  color:#fef08a;}
+  .tip.pink  {border-color:var(--pink);  background:rgba(244,114,182,0.08); color:#fbcfe8;}
+  .tip.orange{border-color:var(--orange);background:rgba(251,146,60,0.08);  color:#fcd9b5;}
+  .tip strong{font-weight:700;}
+
+  .code-block{background:#070b12;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:0.85rem 0;}
+  .code-top{background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .lang-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:2px 9px;border-radius:999px;}
+  .lt-py  {background:rgba(74,222,128,0.15); color:var(--green);}
+  .lt-html{background:rgba(251,146,60,0.15); color:var(--orange);}
+  .lt-bash{background:rgba(34,211,238,0.15); color:var(--cyan);}
+  .code-file{font-family:'Fira Code',monospace;font-size:11.5px;color:var(--muted);}
+  .code-body{padding:1.1rem 1.25rem;font-family:'Fira Code',monospace;font-size:13px;line-height:1.85;overflow-x:auto;white-space:pre;}
+  .kw {color:#c084fc;}
+  .fn {color:#4ade80;}
+  .str{color:#fbbf24;}
+  .cm {color:#3d4f6e;font-style:italic;}
+  .var{color:#67e8f9;}
+  .imp{color:#fb923c;font-weight:600;}
+  .tag{color:#f472b6;}
+  .attr{color:#60a5fa;}
+  .val{color:#fbbf24;}
+  .prompt{color:#334155;user-select:none;}
+  .cmd{color:#67e8f9;}
+  .ok {color:#4ade80;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}.hero h1{font-size:1.8rem;}}
+
+  .folder-tree{background:#070b12;border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;font-family:'Fira Code',monospace;font-size:13px;line-height:2;}
+  .t-dir{color:var(--cyan);font-weight:600;}
+  .t-key{color:var(--orange);font-weight:600;}
+  .t-new{color:var(--green);font-weight:600;}
+  .t-note{color:var(--dim);font-style:italic;font-size:11.5px;}
+
+  .flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:1rem 0;}
+  .flow-box{border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;white-space:nowrap;text-align:center;}
+  .flow-arrow{color:var(--dim);font-size:18px;}
+  .fb-pink  {background:rgba(244,114,182,0.15);color:var(--pink);  border:1px solid rgba(244,114,182,0.3);}
+  .fb-orange{background:rgba(251,146,60,0.15); color:var(--orange);border:1px solid rgba(251,146,60,0.3);}
+  .fb-yellow{background:rgba(250,204,21,0.15); color:var(--yellow);border:1px solid rgba(250,204,21,0.3);}
+  .fb-green {background:rgba(74,222,128,0.15); color:var(--green); border:1px solid rgba(74,222,128,0.3);}
+  .fb-cyan  {background:rgba(34,211,238,0.15); color:var(--cyan);  border:1px solid rgba(34,211,238,0.3);}
+
+  .browser-win{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:1rem 0;}
+  .browser-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:10px;}
+  .b-dots{display:flex;gap:5px;}
+  .b-dot{width:10px;height:10px;border-radius:50%;}
+  .bd-red{background:#f87171;}.bd-yellow{background:#facc15;}.bd-green{background:#4ade80;}
+  .b-url{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-family:'Fira Code',monospace;font-size:12px;color:var(--muted);flex:1;}
+
+  .form-preview{background:#f8fafc;padding:2rem;display:flex;justify-content:center;}
+  .form-card{background:#fff;border-radius:12px;padding:2rem;width:100%;max-width:340px;box-shadow:0 4px 24px rgba(0,0,0,0.1);}
+  .form-card h2{color:#1e293b;font-size:1.3rem;font-weight:800;margin-bottom:0.25rem;}
+  .form-card p{color:#64748b;font-size:13px;margin-bottom:1.5rem;}
+  .fgroup{margin-bottom:1rem;}
+  .fgroup label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;letter-spacing:0.04em;}
+  .fgroup input{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:14px;color:#1e293b;background:#f9fafb;outline:none;font-family:'Inter',sans-serif;}
+  .fgroup input:focus{border-color:#a78bfa;background:#fff;}
+  .fbtn{width:100%;padding:10px;border-radius:8px;border:none;font-size:14px;font-weight:700;cursor:pointer;margin-top:0.5rem;}
+  .fbtn-signup{background:linear-gradient(135deg,#a78bfa,#60a5fa);color:#fff;}
+  .fbtn-login{background:linear-gradient(135deg,#f472b6,#fb923c);color:#fff;}
+  .form-switch{text-align:center;margin-top:1rem;font-size:13px;color:#64748b;}
+  .form-switch a{color:#a78bfa;font-weight:600;text-decoration:none;}
+
+  .steps-list{display:flex;flex-direction:column;gap:0;}
+  .step-item{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px dashed var(--border);}
+  .step-item:last-child{border-bottom:none;}
+  .step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;margin-top:1px;}
+  .step-content .step-title{font-size:14px;font-weight:600;color:var(--white);margin-bottom:3px;}
+  .step-content .step-desc{font-size:13px;color:var(--muted);line-height:1.55;}
+
+  .badge{font-size:10px;padding:2px 9px;border-radius:999px;font-weight:700;}
+  .badge-pink  {background:rgba(244,114,182,0.2);color:var(--pink);}
+  .badge-green {background:rgba(74,222,128,0.2); color:var(--green);}
+  .badge-yellow{background:rgba(250,204,21,0.2); color:var(--yellow);}
+  .badge-cyan  {background:rgba(34,211,238,0.2); color:var(--cyan);}
+  .badge-orange{background:rgba(251,146,60,0.2); color:var(--orange);}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem;}
+  .chip{font-size:12px;padding:4px 12px;border-radius:999px;font-weight:600;}
+  .chip-purple{background:rgba(167,139,250,0.18);color:var(--purple);border:1px solid rgba(167,139,250,0.35);}
+  .chip-cyan  {background:rgba(34,211,238,0.15); color:var(--cyan);  border:1px solid rgba(34,211,238,0.3);}
+  .chip-green {background:rgba(74,222,128,0.15); color:var(--green); border:1px solid rgba(74,222,128,0.3);}
+  .chip-yellow{background:rgba(250,204,21,0.15); color:var(--yellow);border:1px solid rgba(250,204,21,0.3);}
+  .chip-orange{background:rgba(251,146,60,0.15); color:var(--orange);border:1px solid rgba(251,146,60,0.3);}
+  .chip-pink  {background:rgba(244,114,182,0.15);color:var(--pink);  border:1px solid rgba(244,114,182,0.3);}
+
+  .divider{border:none;border-top:1px solid var(--border);margin:0.5rem 0 1.25rem;}
+
+  .highlight-box{border-radius:12px;padding:1rem 1.25rem;margin:0.85rem 0;}
+  .hb-pink  {background:rgba(244,114,182,0.07);border:1px solid rgba(244,114,182,0.25);}
+  .hb-green {background:rgba(74,222,128,0.07); border:1px solid rgba(74,222,128,0.25);}
+  .hb-yellow{background:rgba(250,204,21,0.07); border:1px solid rgba(250,204,21,0.2);}
+  .highlight-box .hl-title{font-size:13px;font-weight:700;margin-bottom:6px;}
+  .hb-pink   .hl-title{color:var(--pink);}
+  .hb-green  .hl-title{color:var(--green);}
+  .hb-yellow .hl-title{color:var(--yellow);}
+  .highlight-box p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+  .footer{background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center;}
+  .footer-title{font-size:1.4rem;font-weight:800;margin-bottom:0.5rem;}
+  .footer p{color:var(--muted);font-size:14px;}
+  .footer .chips{justify-content:center;margin-top:1.25rem;}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🔐 Django </div>
+  <h1><span class="c-pink">Templates</span> + <span class="c-cyan">Models</span> + <span class="c-green">Views</span><br>Full Flow</h1>
+  <p>Render HTML login/signup pages, create a User model, save users with <code style="font-family:'Fira Code',monospace">objects.create</code>, and validate login — all without forms.py</p>
+  <div class="hero-steps">
+    <div class="h-step"><span class="c-pink">01</span> Render HTML Templates</div>
+    <div class="h-step"><span class="c-cyan">02</span> User Model</div>
+    <div class="h-step"><span class="c-green">03</span> Signup with objects.create</div>
+    <div class="h-step"><span class="c-yellow">04</span> Login Validation</div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <a class="nav-pill" href="#s0">Project Setup</a>
+  <a class="nav-pill" href="#s1">Render Templates</a>
+  <a class="nav-pill" href="#s2">User Model</a>
+  <a class="nav-pill" href="#s3">Signup View</a>
+  <a class="nav-pill" href="#s4">Login Validation</a>
+  <a class="nav-pill" href="#s5">URL Wiring</a>
+</nav>
+
+<div class="container main">
+
+<!-- S0 — PROJECT STRUCTURE -->
+<div class="section" id="s0">
+  <div class="sec-hdr">
+    <div class="bubble b-pink">00</div>
+    <div>
+      <div class="sec-title">Project & Folder Structure</div>
+      <div class="sec-desc">Files you need to create and edit for this entire chapter</div>
+    </div>
+  </div>
+  <div class="folder-tree">
+<span class="t-dir">mysite/</span>
+├── <span class="t-dir">mysite/</span>
+│   ├── <span class="t-key">settings.py</span>      <span class="t-note">← add 'home' to INSTALLED_APPS</span>
+│   └── <span class="t-key">urls.py</span>          <span class="t-note">← include('home.urls')</span>
+│
+├── <span class="t-dir">home/</span>                <span class="t-note">← your app</span>
+│   ├── <span class="t-key">models.py</span>        <span class="t-note">← create UserTable model here</span>
+│   ├── <span class="t-key">views.py</span>         <span class="t-note">← render, signup, login logic here</span>
+│   ├── <span class="t-new">urls.py</span>          <span class="t-note">← create this file manually</span>
+│   └── <span class="t-new">templates/</span>       <span class="t-note">← create this folder manually</span>
+│       ├── <span class="t-new">login.html</span>   <span class="t-note">← login page</span>
+│       └── <span class="t-new">signup.html</span>  <span class="t-note">← signup page</span>
+│
+└── <span class="t-key">manage.py</span>
+  </div>
+  <div class="tip yellow"><strong>Templates folder:</strong> Create the folder <code style="font-family:'Fira Code',monospace">home/templates/</code> manually. Django automatically looks inside each app's <code style="font-family:'Fira Code',monospace">templates/</code> folder for HTML files — as long as <code style="font-family:'Fira Code',monospace">'home'</code> is in <code style="font-family:'Fira Code',monospace">INSTALLED_APPS</code>.</div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-bash">bash</span><span class="code-file">terminal commands to set up</span></div>
+    <div class="code-body"><span class="prompt">$ </span><span class="cmd">python manage.py startapp home</span>
+
+<span class="cm"># Create the templates folder inside home:</span>
+<span class="prompt">$ </span><span class="cmd">mkdir home/templates</span>
+
+<span class="cm"># Create the two HTML files:</span>
+<span class="prompt">$ </span><span class="cmd">touch home/templates/login.html</span>
+<span class="prompt">$ </span><span class="cmd">touch home/templates/signup.html</span>
+<span class="prompt">$ </span><span class="cmd">touch home/urls.py</span></div>
+  </div>
+</div>
+
+<!-- S1 — RENDER TEMPLATES -->
+<div class="section" id="s1">
+  <div class="sec-hdr">
+    <div class="bubble b-pink">01</div>
+    <div>
+      <div class="sec-title">Render HTML Templates</div>
+      <div class="sec-desc">Create signup.html, login.html and render them from views.py</div>
+    </div>
+  </div>
+
+  <div class="analogy a-orange">
+    <span class="analogy-icon">🎨</span>
+    <div class="analogy-text"><strong>render() vs HttpResponse():</strong> Earlier we used <code style="font-family:'Fira Code',monospace">HttpResponse("some text")</code> to send plain text. Now we use <strong>render()</strong> which loads a full HTML file and sends it to the browser. Much more powerful!</div>
+  </div>
+
+  <!-- Preview of what pages look like -->
+  <div style="font-size:14px;font-weight:600;color:var(--white);margin:1.25rem 0 0.75rem;">What the pages will look like:</div>
+  <div class="grid2">
+    <div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-family:'Fira Code',monospace">signup.html preview</div>
+      <div class="browser-win">
+        <div class="browser-bar">
+          <div class="b-dots"><div class="b-dot bd-red"></div><div class="b-dot bd-yellow"></div><div class="b-dot bd-green"></div></div>
+          <div class="b-url">/signup/</div>
+        </div>
+        <div class="form-preview">
+          <div class="form-card">
+            <h2>Create Account</h2>
+            <p>Join us today — it's free!</p>
+            <div class="fgroup"><label>USERNAME</label><input type="text" placeholder="Enter username" readonly></div>
+            <div class="fgroup"><label>EMAIL</label><input type="email" placeholder="Enter email" readonly></div>
+            <div class="fgroup"><label>PASSWORD</label><input type="password" placeholder="Create password" readonly></div>
+            <button class="fbtn fbtn-signup">Sign Up</button>
+            <div class="form-switch">Already have an account? <a href="#">Log in</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-family:'Fira Code',monospace">login.html preview</div>
+      <div class="browser-win">
+        <div class="browser-bar">
+          <div class="b-dots"><div class="b-dot bd-red"></div><div class="b-dot bd-yellow"></div><div class="b-dot bd-green"></div></div>
+          <div class="b-url">/login/</div>
+        </div>
+        <div class="form-preview">
+          <div class="form-card">
+            <h2>Welcome Back</h2>
+            <p>Log in to your account</p>
+            <div class="fgroup"><label>USERNAME</label><input type="text" placeholder="Enter username" readonly></div>
+            <div class="fgroup"><label>PASSWORD</label><input type="password" placeholder="Enter password" readonly></div>
+            <button class="fbtn fbtn-login">Log In</button>
+            <div class="form-switch">Don't have an account? <a href="#" style="color:#f472b6;">Sign up</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- signup.html code -->
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-html">html</span><span class="code-file">home/templates/signup.html</span></div>
+    <div class="code-body"><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Sign Up<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h2&gt;</span>Create Account<span class="tag">&lt;/h2&gt;</span>
+
+  <span class="cm">&lt;!-- method="POST" sends data securely to views.py --&gt;</span>
+  <span class="tag">&lt;form</span> <span class="attr">method</span>=<span class="val">"POST"</span> <span class="attr">action</span>=<span class="val">"{% url 'signup_user' %}"</span><span class="tag">&gt;</span>
+
+    <span class="cm">&lt;!-- CSRF token: Django security, always include in POST forms --&gt;</span>
+    {% csrf_token %}
+
+    <span class="tag">&lt;label&gt;</span>Username:<span class="tag">&lt;/label&gt;&lt;br&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">name</span>=<span class="val">"username"</span> <span class="attr">required</span><span class="tag">&gt;&lt;br&gt;&lt;br&gt;</span>
+
+    <span class="tag">&lt;label&gt;</span>Email:<span class="tag">&lt;/label&gt;&lt;br&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"email"</span> <span class="attr">name</span>=<span class="val">"email"</span> <span class="attr">required</span><span class="tag">&gt;&lt;br&gt;&lt;br&gt;</span>
+
+    <span class="tag">&lt;label&gt;</span>Password:<span class="tag">&lt;/label&gt;&lt;br&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"password"</span> <span class="attr">name</span>=<span class="val">"password"</span> <span class="attr">required</span><span class="tag">&gt;&lt;br&gt;&lt;br&gt;</span>
+
+    <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>Sign Up<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;/form&gt;</span>
+
+  <span class="cm">&lt;!-- Show error message from views.py if any --&gt;</span>
+  {% if error %}
+    <span class="tag">&lt;p</span> <span class="attr">style</span>=<span class="val">"color:red"</span><span class="tag">&gt;</span>{{ error }}<span class="tag">&lt;/p&gt;</span>
+  {% endif %}
+
+  <span class="tag">&lt;p&gt;</span>Already have account? <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"{% url 'login_page' %}"</span><span class="tag">&gt;</span>Login<span class="tag">&lt;/a&gt;&lt;/p&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></div>
+  </div>
+
+  <!-- login.html code -->
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-html">html</span><span class="code-file">home/templates/login.html</span></div>
+    <div class="code-body"><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Login<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h2&gt;</span>Welcome Back<span class="tag">&lt;/h2&gt;</span>
+
+  <span class="tag">&lt;form</span> <span class="attr">method</span>=<span class="val">"POST"</span> <span class="attr">action</span>=<span class="val">"{% url 'login_user' %}"</span><span class="tag">&gt;</span>
+    {% csrf_token %}
+
+    <span class="tag">&lt;label&gt;</span>Username:<span class="tag">&lt;/label&gt;&lt;br&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">name</span>=<span class="val">"username"</span> <span class="attr">required</span><span class="tag">&gt;&lt;br&gt;&lt;br&gt;</span>
+
+    <span class="tag">&lt;label&gt;</span>Password:<span class="tag">&lt;/label&gt;&lt;br&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"password"</span> <span class="attr">name</span>=<span class="val">"password"</span> <span class="attr">required</span><span class="tag">&gt;&lt;br&gt;&lt;br&gt;</span>
+
+    <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>Log In<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;/form&gt;</span>
+
+  <span class="cm">&lt;!-- Show error message if login fails --&gt;</span>
+  {% if error %}
+    <span class="tag">&lt;p</span> <span class="attr">style</span>=<span class="val">"color:red"</span><span class="tag">&gt;</span>{{ error }}<span class="tag">&lt;/p&gt;</span>
+  {% endif %}
+
+  <span class="tag">&lt;p&gt;</span>No account? <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"{% url 'signup_page' %}"</span><span class="tag">&gt;</span>Sign Up<span class="tag">&lt;/a&gt;&lt;/p&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></div>
+  </div>
+
+  <div class="highlight-box hb-pink">
+    <div class="hl-title">Key HTML concepts used:</div>
+    <p><code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--cyan)">name="username"</code> — this is how views.py reads the input value using <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--cyan)">request.POST['username']</code><br>
+    <!-- <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--yellow)">{% csrf_token %}</code> — Django security token, always needed in POST forms or you get a 403 error<br> -->
+    <!-- <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--green)">{% url 'signup_user' %}</code> — Django generates the correct URL from the name you give in urls.py</p> -->
+  </div>
+</div>
+
+<!-- S2 — USER MODEL -->
+<div class="section" id="s2">
+  <div class="sec-hdr">
+    <div class="bubble b-cyan">02</div>
+    <div>
+      <div class="sec-title">User Table in models.py</div>
+      <div class="sec-desc">Create a simple database table to store user data</div>
+    </div>
+  </div>
+
+  <div class="analogy a-cyan">
+    <span class="analogy-icon">🗄️</span>
+    <div class="analogy-text"><strong>A Model = A database table.</strong> Each class becomes a table. Each variable inside becomes a column. Django creates the actual SQL table for you — you just describe it in Python!</div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-py">python</span><span class="code-file">home/models.py</span></div>
+    <div class="code-body"><span class="kw">from</span> django.db <span class="kw">import</span> models
+
+<span class="kw">class</span> <span class="imp">UserTable</span>(models.Model):
+
+    <span class="cm"># CharField → stores text (set max_length!)</span>
+    username = models.CharField(max_length=<span class="fn">100</span>)
+    email    = models.EmailField(unique=<span class="kw">True</span>)   <span class="cm"># no duplicate emails</span>
+    password = models.CharField(max_length=<span class="fn">255</span>)
+
+    <span class="cm"># auto_now_add saves the date/time when user registers</span>
+    created_at = models.DateTimeField(auto_now_add=<span class="kw">True</span>)
+
+    <span class="cm"># __str__ controls what shows in Django admin panel</span>
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> self.username</div>
+  </div>
+
+  <div class="highlight-box hb-yellow">
+    <div class="hl-title">Field types explained:</div>
+    <p>
+      <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--cyan)">CharField</code> — short text like names, passwords (must set max_length)<br>
+      <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--green)">EmailField</code> — same as CharField but validates email format automatically<br>
+      <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--yellow)">DateTimeField</code> — stores date + time. <code style="font-family:'Fira Code',monospace;font-size:12px">auto_now_add=True</code> fills it automatically<br>
+      <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--orange)">unique=True</code> — prevents two users with the same email from registering
+    </p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-bash">bash</span><span class="code-file">run these commands after editing models.py</span></div>
+    <div class="code-body"><span class="cm"># Step 1 — tell Django about the model changes:</span>
+<span class="prompt">$ </span><span class="cmd">python manage.py makemigrations</span>
+
+<span class="cm"># You'll see:</span>
+<span class="ok">Migrations for 'home':
+  home/migrations/0001_initial.py
+    - Create model UserTable</span>
+
+<span class="cm"># Step 2 — actually create the table in the database:</span>
+<span class="prompt">$ </span><span class="cmd">python manage.py migrate</span>
+
+<span class="cm"># Done! The "home_usertable" table now exists in db.sqlite3</span></div>
+  </div>
+
+  <div class="tip green"><strong>Every time you change models.py</strong> — add a column, rename something — always run <code style="font-family:'Fira Code',monospace;font-size:12px">makemigrations</code> then <code style="font-family:'Fira Code',monospace;font-size:12px">migrate</code> again. Skipping this means your database is out of sync!</div>
+</div>
+
+<!-- S3 — SIGNUP VIEW -->
+<div class="section" id="s3">
+  <div class="sec-hdr">
+    <div class="bubble b-green">03</div>
+    <div>
+      <div class="sec-title">Signup View — objects.create</div>
+      <div class="sec-desc">Read form data from POST request and save new user to database</div>
+    </div>
+  </div>
+
+  <div class="analogy a-green">
+    <span class="analogy-icon">✍️</span>
+    <div class="analogy-text"><strong>How POST data flows:</strong> User fills signup form → clicks submit → browser sends data to Django → views.py reads it using <code style="font-family:'Fira Code',monospace">request.POST['username']</code> → saves to database using <code style="font-family:'Fira Code',monospace">UserTable.objects.create()</code>.</div>
+  </div>
+
+  <div class="flow-row">
+    <div class="flow-box fb-pink">signup.html<br><small>form submit</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-orange">POST request<br><small>carries form data</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-yellow">views.py<br><small>reads request.POST</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-green">objects.create<br><small>saves to DB</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-cyan">redirect<br><small>to login page</small></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-py">python</span><span class="code-file">home/views.py — signup part</span></div>
+    <div class="code-body"><span class="kw">from</span> django.shortcuts   <span class="kw">import</span> render, redirect
+<span class="kw">from</span> django.http         <span class="kw">import</span> HttpResponse
+<span class="kw">from</span> .models             <span class="kw">import</span> UserTable
+
+<span class="cm"># ─── SHOW SIGNUP PAGE ────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">signup_page</span>(request):
+    <span class="cm"># Just render the signup.html template</span>
+    <span class="kw">return</span> render(request, <span class="str">'signup.html'</span>)
+
+
+<span class="cm"># ─── PROCESS SIGNUP FORM ────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">signup_user</span>(request):
+    <span class="kw">if</span> request.method == <span class="str">'POST'</span>:
+
+        <span class="cm"># Read values directly from POST request</span>
+        username = request.POST[<span class="str">'username'</span>]
+        email    = request.POST[<span class="str">'email'</span>]
+        password = request.POST[<span class="str">'password'</span>]
+
+        <span class="cm"># Check if username already exists</span>
+        <span class="kw">if</span> UserTable.objects.filter(username=username).exists():
+            <span class="kw">return</span> render(request, <span class="str">'signup.html'</span>, {
+                <span class="str">'error'</span>: <span class="str">'Username already taken!'</span>
+            })
+
+        <span class="cm"># Check if email already exists</span>
+        <span class="kw">if</span> UserTable.objects.filter(email=email).exists():
+            <span class="kw">return</span> render(request, <span class="str">'signup.html'</span>, {
+                <span class="str">'error'</span>: <span class="str">'Email already registered!'</span>
+            })
+
+        <span class="cm"># Save new user to database</span>
+        UserTable.objects.<span class="imp">create</span>(
+            username = username,
+            email    = email,
+            password = password    <span class="cm"># (plain text for now — see tip below)</span>
+        )
+
+        <span class="cm"># After signup, go to login page</span>
+        <span class="kw">return</span> redirect(<span class="str">'login_page'</span>)
+
+    <span class="cm"># If someone visits /signup-user/ directly without POST</span>
+    <span class="kw">return</span> redirect(<span class="str">'signup_page'</span>)</div>
+  </div>
+
+  <div class="tip orange"><strong>Password security note:</strong> Storing plain-text passwords is only for learning. In real projects, use <code style="font-family:'Fira Code',monospace;font-size:12px">make_password(password)</code> from <code style="font-family:'Fira Code',monospace;font-size:12px">django.contrib.auth.hashers</code> to store a hashed version.</div>
+</div>
+
+<!-- S4 — LOGIN VALIDATION -->
+<div class="section" id="s4">
+  <div class="sec-hdr">
+    <div class="bubble b-yellow">04</div>
+    <div>
+      <div class="sec-title">Login Validation</div>
+      <div class="sec-desc">Take login form values → check against UserTable → validate</div>
+    </div>
+  </div>
+
+  <div class="analogy a-pink">
+    <span class="analogy-icon">🔑</span>
+    <div class="analogy-text"><strong>Login check:</strong> User enters username + password → views.py looks up <code style="font-family:'Fira Code',monospace">UserTable</code> → if a matching row exists, login succeeds → if not, show an error. No forms.py involved at all!</div>
+  </div>
+
+  <div class="flow-row">
+    <div class="flow-box fb-pink">login.html<br><small>form submit</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-orange">POST request<br><small>username + password</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-yellow">views.py<br><small>objects.filter()</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box fb-green">match found?<br><small>yes → success</small></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-py">python</span><span class="code-file">home/views.py — complete file (all views together)</span></div>
+    <div class="code-body"><span class="kw">from</span> django.shortcuts <span class="kw">import</span> render, redirect
+<span class="kw">from</span> django.http      <span class="kw">import</span> HttpResponse
+<span class="kw">from</span> .models          <span class="kw">import</span> UserTable
+
+
+<span class="cm"># ─────────────────────────────────────────────────────────
+# SIGNUP — Show Page
+# ─────────────────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">signup_page</span>(request):
+    <span class="kw">return</span> render(request, <span class="str">'signup.html'</span>)
+
+
+<span class="cm"># ─────────────────────────────────────────────────────────
+# SIGNUP — Process Form (POST)
+# ─────────────────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">signup_user</span>(request):
+    <span class="kw">if</span> request.method == <span class="str">'POST'</span>:
+        username = request.POST[<span class="str">'username'</span>]
+        email    = request.POST[<span class="str">'email'</span>]
+        password = request.POST[<span class="str">'password'</span>]
+
+        <span class="kw">if</span> UserTable.objects.filter(username=username).exists():
+            <span class="kw">return</span> render(request, <span class="str">'signup.html'</span>,
+                          {<span class="str">'error'</span>: <span class="str">'Username already taken!'</span>})
+
+        <span class="kw">if</span> UserTable.objects.filter(email=email).exists():
+            <span class="kw">return</span> render(request, <span class="str">'signup.html'</span>,
+                          {<span class="str">'error'</span>: <span class="str">'Email already registered!'</span>})
+
+        UserTable.objects.create(
+            username=username, email=email, password=password
+        )
+        <span class="kw">return</span> redirect(<span class="str">'login_page'</span>)
+
+    <span class="kw">return</span> redirect(<span class="str">'signup_page'</span>)
+
+
+<span class="cm"># ─────────────────────────────────────────────────────────
+# LOGIN — Show Page
+# ─────────────────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">login_page</span>(request):
+    <span class="kw">return</span> render(request, <span class="str">'login.html'</span>)
+
+
+<span class="cm"># ─────────────────────────────────────────────────────────
+# LOGIN — Validate (POST)
+# ─────────────────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">login_user</span>(request):
+    <span class="kw">if</span> request.method == <span class="str">'POST'</span>:
+        username = request.POST[<span class="str">'username'</span>]
+        password = request.POST[<span class="str">'password'</span>]
+
+        <span class="cm"># Look for a user row that matches BOTH username AND password</span>
+        user = UserTable.objects.filter(
+            username=username,
+            password=password
+        ).first()    <span class="cm"># returns None if not found</span>
+
+        <span class="kw">if</span> user:
+            <span class="cm"># Login success — go to homepage (or dashboard)</span>
+            <span class="kw">return</span> HttpResponse(
+                <span class="str">f"&lt;h2&gt;Welcome, {user.username}! Login successful ✅&lt;/h2&gt;"</span>
+            )
+        <span class="kw">else</span>:
+            <span class="cm"># Login failed — send error back to template</span>
+            <span class="kw">return</span> render(request, <span class="str">'login.html'</span>, {
+                <span class="str">'error'</span>: <span class="str">'Invalid username or password!'</span>
+            })
+
+    <span class="kw">return</span> redirect(<span class="str">'login_page'</span>)</div>
+  </div>
+
+  <div class="highlight-box hb-green">
+    <div class="hl-title">How the template receives the error message:</div>
+    <p>When views.py does <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--cyan)">render(request, 'login.html', {'error': 'Invalid ...'})</code>, the dictionary <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--yellow)">{}</code> is the <strong>context</strong> — it's passed to the HTML template. In <code style="font-family:'Fira Code',monospace;font-size:12px">login.html</code>, the block <code style="font-family:'Fira Code',monospace;font-size:12px;color:var(--green)">{%  if error %}{{ error }}{%  endif %}</code> displays it. That's the direct template-to-views connection — no forms.py needed!</p>
+  </div>
+</div>
+
+<!-- S5 — URL WIRING -->
+<div class="section" id="s5">
+  <div class="sec-hdr">
+    <div class="bubble b-pink">05</div>
+    <div>
+      <div class="sec-title">URL Wiring — Connect Everything</div>
+      <div class="sec-desc">Map every URL to the right view function</div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-py">python</span><span class="code-file">home/urls.py — app level</span></div>
+    <div class="code-body"><span class="kw">from</span> django.urls <span class="kw">import</span> path
+<span class="kw">from</span> . <span class="kw">import</span> views
+
+urlpatterns = [
+    <span class="cm"># SHOW pages (GET requests)</span>
+    path(<span class="str">'signup/'</span>,      views.<span class="fn">signup_page</span>, name=<span class="str">'signup_page'</span>),
+    path(<span class="str">'login/'</span>,       views.<span class="fn">login_page</span>,  name=<span class="str">'login_page'</span>),
+
+    <span class="cm"># PROCESS forms (POST requests)</span>
+    path(<span class="str">'signup-user/'</span>, views.<span class="fn">signup_user</span>, name=<span class="str">'signup_user'</span>),
+    path(<span class="str">'login-user/'</span>,  views.<span class="fn">login_user</span>,  name=<span class="str">'login_user'</span>),
+]</div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-top"><span class="lang-tag lt-py">python</span><span class="code-file">mysite/urls.py — project level</span></div>
+    <div class="code-body"><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> django.urls    <span class="kw">import</span> path, include
+
+urlpatterns = [
+    path(<span class="str">'admin/'</span>, admin.site.urls),
+    path(<span class="str">''</span>, include(<span class="str">'home.urls'</span>)),
+]</div>
+  </div>
+
+  <div class="tip blue"><strong>Why two URL functions per page?</strong> One function (<code style="font-family:'Fira Code',monospace;font-size:12px">signup_page</code>) just <em>shows</em> the empty HTML form (GET). A separate function (<code style="font-family:'Fira Code',monospace;font-size:12px">signup_user</code>) <em>handles</em> the submitted data (POST). Keeping them separate makes the code clean and easy to read.</div>
+
+  <hr class="divider">
+
+  <div style="font-size:15px;font-weight:700;color:var(--white);margin-bottom:1rem;">Complete URL Map — What URL Opens What</div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-weight:600;">URL in browser</th>
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-weight:600;">View function</th>
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-weight:600;">Method</th>
+          <th style="text-align:left;padding:8px 12px;color:var(--muted);font-weight:600;">What happens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--cyan)">/signup/</td>
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--green)">signup_page</td>
+          <td style="padding:10px 12px;"><span class="badge badge-cyan">GET</span></td>
+          <td style="padding:10px 12px;color:var(--muted)">Shows signup.html form</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--cyan)">/signup-user/</td>
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--green)">signup_user</td>
+          <td style="padding:10px 12px;"><span class="badge badge-pink">POST</span></td>
+          <td style="padding:10px 12px;color:var(--muted)">Saves user → redirect to login</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--cyan)">/login/</td>
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--green)">login_page</td>
+          <td style="padding:10px 12px;"><span class="badge badge-cyan">GET</span></td>
+          <td style="padding:10px 12px;color:var(--muted)">Shows login.html form</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--cyan)">/login-user/</td>
+          <td style="padding:10px 12px;font-family:'Fira Code',monospace;color:var(--green)">login_user</td>
+          <td style="padding:10px 12px;"><span class="badge badge-pink">POST</span></td>
+          <td style="padding:10px 12px;color:var(--muted)">Validates → welcome or error</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">Full Flow — <span style="color:var(--pink)">Templates to Models</span> needed! 🎉</div>
+  <p>Templates send POST data → views.py reads request.POST → models.py stores/checks in database</p>
+  <div class="chips">
+    <span class="chip chip-pink">render()</span>
+    <span class="chip chip-cyan">UserTable model</span>
+    <span class="chip chip-green">objects.create()</span>
+    <span class="chip chip-yellow">objects.filter()</span>
+    <span class="chip chip-orange">request.POST</span>
+    <span class="chip chip-purple">csrf_token</span>
+  </div>
+</footer>
+
+</body>
+</html>

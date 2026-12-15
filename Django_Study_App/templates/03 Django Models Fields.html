@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django Model Fields — School Notebook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0a0b14;
+    --bg2: #10121f;
+    --bg3: #16192e;
+    --card: #1a1d35;
+    --border: #2a2d4a;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+    --cyan: #22d3ee;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --red: #f87171;
+    --white: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f0c29, #1a0a2e, #24243e);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(167,139,250,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(34,211,238,0.10) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 .g1 { color: var(--purple); }
+  .hero h1 .g2 { color: var(--cyan); }
+  .hero h1 .g3 { color: var(--green); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    position: relative;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 1.8rem; font-weight: 800; }
+  .hero-stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── NAV PILLS ── */
+  .nav-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .nav-pill:hover { color: var(--white); border-color: var(--purple); background: rgba(167,139,250,0.1); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+  .main { padding: 3rem 0 5rem; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 3.5rem; scroll-margin-top: 64px; }
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-bubble {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .s1 .step-bubble  { background: rgba(167,139,250,0.2);  color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .s2 .step-bubble  { background: rgba(251,146,60,0.15);  color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .s3 .step-bubble  { background: rgba(244,114,182,0.15); color: var(--pink);   border: 1px solid rgba(244,114,182,0.3); }
+  .s4 .step-bubble  { background: rgba(96,165,250,0.15);  color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+  .s5 .step-bubble  { background: rgba(74,222,128,0.15);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .s6 .step-bubble  { background: rgba(167,139,250,0.2);  color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .s7 .step-bubble  { background: rgba(250,204,21,0.15);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .s8 .step-bubble  { background: rgba(251,146,60,0.15);  color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .s9 .step-bubble  { background: rgba(244,114,182,0.15); color: var(--pink);   border: 1px solid rgba(244,114,182,0.3); }
+  .s10 .step-bubble { background: rgba(34,211,238,0.15);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .section-title { font-size: 1.35rem; font-weight: 700; color: var(--white); }
+  .section-desc { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .card p strong { color: var(--white); font-weight: 600; }
+
+  /* ── ANALOGY ── */
+  .analogy {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .analogy.orange { background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.25); }
+  .analogy.cyan   { background: rgba(34,211,238,0.07); border: 1px solid rgba(34,211,238,0.2); }
+  .analogy.green  { background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); }
+  .analogy.purple { background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.25); }
+  .analogy.pink   { background: rgba(244,114,182,0.08); border: 1px solid rgba(244,114,182,0.25); }
+  .analogy.yellow { background: rgba(250,204,21,0.08); border: 1px solid rgba(250,204,21,0.25); }
+  .analogy.blue   { background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.25); }
+  .analogy-icon { font-size: 22px; flex-shrink: 0; }
+  .analogy-text { font-size: 13.5px; line-height: 1.65; }
+  .analogy.orange .analogy-text { color: #fcd9b5; }
+  .analogy.cyan .analogy-text   { color: #a5f3fc; }
+  .analogy.green .analogy-text  { color: #bbf7d0; }
+  .analogy.purple .analogy-text { color: #ddd6fe; }
+  .analogy.pink .analogy-text   { color: #fbcfe8; }
+  .analogy.yellow .analogy-text { color: #fef08a; }
+  .analogy.blue .analogy-text   { color: #bae6fd; }
+  .analogy-text strong { font-weight: 700; }
+
+  /* ── TIP ── */
+  .tip {
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 0.85rem 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .tip.blue   { border-color: var(--blue);   background: rgba(96,165,250,0.08);   color: #bae6fd; }
+  .tip.green  { border-color: var(--green);  background: rgba(74,222,128,0.07);   color: #bbf7d0; }
+  .tip.yellow { border-color: var(--yellow); background: rgba(250,204,21,0.08);   color: #fef08a; }
+  .tip.pink   { border-color: var(--pink);   background: rgba(244,114,182,0.08);  color: #fbcfe8; }
+  .tip strong { font-weight: 700; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 0.85rem 0;
+  }
+  .code-top {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lang-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .lang-python { background: rgba(74,222,128,0.15);  color: var(--green); }
+  .code-file { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--muted); }
+  .code-body {
+    padding: 1.1rem 1.25rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kw   { color: #c084fc; }
+  .fn   { color: #4ade80; }
+  .str  { color: #fbbf24; }
+  .cm   { color: #475569; font-style: italic; }
+  .var  { color: #67e8f9; }
+  .imp  { color: #fb923c; font-weight: 600; }
+  .num  { color: #a78bfa; }
+
+  /* ── GRID 2COL ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .nav-pill { font-size: 12px; padding: 4px 10px; }
+    .opts-table { font-size: 12.5px; }
+  }
+
+  /* ── OPTIONS TABLE ── */
+  .opts-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .opts-table th, .opts-table td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .opts-table th {
+    background: var(--bg3);
+    color: var(--cyan);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+  .opts-table td { color: var(--muted); }
+  .opts-table td code, .opts-table td.optcode {
+    font-family: 'Fira Code', monospace;
+    color: var(--yellow);
+    font-size: 12.5px;
+  }
+  .opts-table tr:last-child td { border-bottom: none; }
+
+  /* ── SUMMARY CHIPS ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+  .chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-family: 'Fira Code', monospace;
+  }
+  .chip.purple { background: rgba(167,139,250,0.18); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+  .chip.cyan   { background: rgba(34,211,238,0.15);  color: var(--cyan);   border: 1px solid rgba(34,211,238,0.3); }
+  .chip.green  { background: rgba(74,222,128,0.15);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+  .chip.yellow { background: rgba(250,204,21,0.15);  color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+  .chip.orange { background: rgba(251,146,60,0.15);  color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+  .chip.pink   { background: rgba(244,114,182,0.15); color: var(--pink);   border: 1px solid rgba(244,114,182,0.3); }
+  .chip.blue   { background: rgba(96,165,250,0.15);  color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .footer-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .footer-title span { color: var(--purple); }
+  .footer p { color: var(--muted); font-size: 14px; }
+  .footer .chips { justify-content: center; margin-top: 1.25rem; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🗄️ Django Models</div>
+  <h1><span class="g1">Django</span> <span class="g2">Model</span> <span class="g3">Fields</span></h1>
+  <p>Every field is one column in your school's Student register. Simple English, real examples — written for school students!</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" style="color:var(--purple)">10</div><div class="lbl">Field Categories</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--cyan)">17</div><div class="lbl">Field Types</div></div>
+    <div class="hero-stat"><div class="val" style="color:var(--green)">1</div><div class="lbl">Student Model</div></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <a class="nav-pill" href="#s1">01 Text</a>
+  <a class="nav-pill" href="#s2">02 Number</a>
+  <a class="nav-pill" href="#s3">03 Boolean</a>
+  <a class="nav-pill" href="#s4">04 Date &amp; Time</a>
+  <a class="nav-pill" href="#s5">05 File &amp; Image</a>
+  <a class="nav-pill" href="#s6">06 Email &amp; URL</a>
+  <a class="nav-pill" href="#s7">07 Auto &amp; ID</a>
+  <a class="nav-pill" href="#s8">08 Choice</a>
+  <a class="nav-pill" href="#s9">09 Relationship</a>
+  <a class="nav-pill" href="#s10">10 Field Options</a>
+</nav>
+
+<div class="container main">
+
+  <div class="card">
+    <p>📒 <strong>Our running example:</strong> a <strong>Student</strong> model — basically a digital version of the register your class teacher keeps, with one row per student. Every field below is one column in that register.</p>
+  </div>
+
+  <!-- S1 — TEXT FIELDS -->
+  <div class="section s1" id="s1">
+    <div class="section-header">
+      <div class="step-bubble">01</div>
+      <div>
+        <div class="section-title">Text Fields</div>
+        <div class="section-desc">CharField · TextField — for storing words and sentences</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>CharField</strong> is for short text with a fixed max length, like a name. <strong>TextField</strong> is for long text with no real limit, like a paragraph or essay.</p>
+    </div>
+    <div class="analogy purple">
+      <span class="analogy-icon">📝</span>
+      <div class="analogy-text"><strong>Real example:</strong> A student's <strong>name</strong> is short → CharField. A student's <strong>"About Me"</strong> paragraph for the yearbook is long → TextField.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body"><span class="kw">class</span> <span class="fn">Student</span>(models.Model):
+    name = models.<span class="imp">CharField</span>(max_length=<span class="num">100</span>)   <span class="cm"># short text</span>
+    about_me = models.<span class="imp">TextField</span>()          <span class="cm"># long text</span></div>
+    </div>
+  </div>
+
+  <!-- S2 — NUMBER FIELDS -->
+  <div class="section s2" id="s2">
+    <div class="section-header">
+      <div class="step-bubble">02</div>
+      <div>
+        <div class="section-title">Number Fields</div>
+        <div class="section-desc">IntegerField · FloatField · DecimalField — for storing numbers</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Whole numbers use <strong>IntegerField</strong>. Numbers with decimals use <strong>FloatField</strong> or <strong>DecimalField</strong> — Decimal is preferred for money because it's more accurate.</p>
+    </div>
+    <div class="analogy orange">
+      <span class="analogy-icon">🔢</span>
+      <div class="analogy-text"><strong>Real example:</strong> <strong>Age</strong> is a whole number, <strong>marks percentage</strong> has decimals, and <strong>school fees</strong> should be exact, so it uses DecimalField.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    age = models.<span class="imp">IntegerField</span>()
+    percentage = models.<span class="imp">FloatField</span>()
+    fees_paid = models.<span class="imp">DecimalField</span>(max_digits=<span class="num">8</span>, decimal_places=<span class="num">2</span>)</div>
+    </div>
+  </div>
+
+  <!-- S3 — BOOLEAN FIELD -->
+  <div class="section s3" id="s3">
+    <div class="section-header">
+      <div class="step-bubble">03</div>
+      <div>
+        <div class="section-title">Boolean Field</div>
+        <div class="section-desc">BooleanField — a simple Yes/No switch</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>BooleanField</strong> stores True or False — like a checkbox. Either it's ticked or it isn't, nothing in between.</p>
+    </div>
+    <div class="analogy pink">
+      <span class="analogy-icon">✅</span>
+      <div class="analogy-text"><strong>Real example:</strong> Was the student <strong>present today</strong>? True = present, False = absent.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    is_present = models.<span class="imp">BooleanField</span>(default=<span class="kw">True</span>)</div>
+    </div>
+  </div>
+
+  <!-- S4 — DATE & TIME FIELDS -->
+  <div class="section s4" id="s4">
+    <div class="section-header">
+      <div class="step-bubble">04</div>
+      <div>
+        <div class="section-title">Date &amp; Time Fields</div>
+        <div class="section-desc">DateField · TimeField · DateTimeField — for calendar dates and clock times</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>DateField</strong> stores only the date. <strong>TimeField</strong> stores only the time. <strong>DateTimeField</strong> stores both together.</p>
+    </div>
+    <div class="analogy cyan">
+      <span class="analogy-icon">🗓️</span>
+      <div class="analogy-text"><strong>Real example:</strong> Your <strong>date of birth</strong> is just a date. The <strong>time your class starts</strong> is just a time. The exact moment you <strong>submitted homework online</strong> needs both — date and time.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    date_of_birth = models.<span class="imp">DateField</span>()
+    class_start_time = models.<span class="imp">TimeField</span>()
+    homework_submitted_at = models.<span class="imp">DateTimeField</span>(auto_now_add=<span class="kw">True</span>)</div>
+    </div>
+  </div>
+
+  <!-- S5 — FILE & IMAGE FIELDS -->
+  <div class="section s5" id="s5">
+    <div class="section-header">
+      <div class="step-bubble">05</div>
+      <div>
+        <div class="section-title">File &amp; Image Fields</div>
+        <div class="section-desc">FileField · ImageField — for letting users upload files</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>FileField</strong> accepts any file type — PDF, Word doc, and so on. <strong>ImageField</strong> is specially made for pictures and even checks that it's a real image.</p>
+    </div>
+    <div class="analogy green">
+      <span class="analogy-icon">📎</span>
+      <div class="analogy-text"><strong>Real example:</strong> Uploading your <strong>report card PDF</strong> uses FileField. Uploading your <strong>passport-size photo</strong> for the ID card uses ImageField.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    report_card = models.<span class="imp">FileField</span>(upload_to=<span class="str">'report_cards/'</span>)
+    profile_photo = models.<span class="imp">ImageField</span>(upload_to=<span class="str">'photos/'</span>)</div>
+    </div>
+    <div class="tip yellow"><strong>Heads up:</strong> ImageField needs the <span style="font-family:'Fira Code',monospace">Pillow</span> library installed — run <span style="font-family:'Fira Code',monospace">pip install Pillow</span> first!</div>
+  </div>
+
+  <!-- S6 — EMAIL & URL FIELDS -->
+  <div class="section s6" id="s6">
+    <div class="section-header">
+      <div class="step-bubble">06</div>
+      <div>
+        <div class="section-title">Email &amp; URL Fields</div>
+        <div class="section-desc">EmailField · URLField — text fields that check their own format</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>These are special text fields that <strong>automatically check the format</strong> is correct — one for emails, one for web links.</p>
+    </div>
+    <div class="analogy purple">
+      <span class="analogy-icon">📧</span>
+      <div class="analogy-text"><strong>Real example:</strong> A student's <strong>email ID</strong> for the school portal, and the <strong>school website link</strong> shared on the notice board.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    student_email = models.<span class="imp">EmailField</span>()
+    school_website = models.<span class="imp">URLField</span>()</div>
+    </div>
+  </div>
+
+  <!-- S7 — AUTO & ID FIELDS -->
+  <div class="section s7" id="s7">
+    <div class="section-header">
+      <div class="step-bubble">07</div>
+      <div>
+        <div class="section-title">Auto &amp; ID Fields</div>
+        <div class="section-desc">AutoField · BigAutoField — numbers that fill in themselves</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>These create a <strong>unique number that increases automatically</strong> for every new row — you never type it yourself. Django quietly adds an <strong>id</strong> field like this to every model unless you say otherwise.</p>
+    </div>
+    <div class="analogy yellow">
+      <span class="analogy-icon">🎟️</span>
+      <div class="analogy-text"><strong>Real example:</strong> Every student gets a unique <strong>roll number</strong> the moment they're added — the school doesn't ask you to pick your own number.</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    id = models.<span class="imp">AutoField</span>(primary_key=<span class="kw">True</span>)  <span class="cm"># added automatically</span></div>
+    </div>
+  </div>
+
+  <!-- S8 — CHOICE FIELD -->
+  <div class="section s8" id="s8">
+    <div class="section-header">
+      <div class="step-bubble">08</div>
+      <div>
+        <div class="section-title">Choice Field</div>
+        <div class="section-desc">choices=[...] — turns a field into a dropdown menu</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Not a separate field type — it's an <strong>option</strong> you add to a field, usually CharField, so the user can only pick from a fixed list.</p>
+    </div>
+    <div class="analogy orange">
+      <span class="analogy-icon">🔽</span>
+      <div class="analogy-text"><strong>Real example:</strong> A student's <strong>grade</strong> can only be A, B, C, or D — not "banana" or any random text!</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    GRADE_CHOICES = [
+        (<span class="str">'A'</span>, <span class="str">'Excellent'</span>),
+        (<span class="str">'B'</span>, <span class="str">'Good'</span>),
+        (<span class="str">'C'</span>, <span class="str">'Average'</span>),
+    ]
+    grade = models.<span class="imp">CharField</span>(max_length=<span class="num">1</span>, choices=GRADE_CHOICES)</div>
+    </div>
+  </div>
+
+  <!-- S9 — RELATIONSHIP FIELDS -->
+  <div class="section s9" id="s9">
+    <div class="section-header">
+      <div class="step-bubble">09</div>
+      <div>
+        <div class="section-title">Relationship Fields</div>
+        <div class="section-desc">ForeignKey · ManyToManyField · OneToOneField — connecting models together</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>ForeignKey</strong> = many rows link to one row. <strong>ManyToManyField</strong> = many rows link to many rows. <strong>OneToOneField</strong> = exactly one row links to exactly one other row.</p>
+    </div>
+    <div class="analogy pink">
+      <span class="analogy-icon">🏫</span>
+      <div class="analogy-text"><strong>Real example:</strong> Many students belong to <strong>Classroom 8-A</strong> (ForeignKey). A student takes <strong>Math, Science, and English</strong>, and each subject has many students too (ManyToManyField). Each student has exactly one <strong>ID card</strong> (OneToOneField).</div>
+    </div>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    classroom = models.<span class="imp">ForeignKey</span>(<span class="str">'Classroom'</span>, on_delete=models.CASCADE)
+    subjects = models.<span class="imp">ManyToManyField</span>(<span class="str">'Subject'</span>)
+    id_card = models.<span class="imp">OneToOneField</span>(<span class="str">'IDCard'</span>, on_delete=models.CASCADE)</div>
+    </div>
+  </div>
+
+  <!-- S10 — FIELD OPTIONS -->
+  <div class="section s10" id="s10">
+    <div class="section-header">
+      <div class="step-bubble">10</div>
+      <div>
+        <div class="section-title">Field Options</div>
+        <div class="section-desc">null · blank · default · unique · help_text — extra rules for any field</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>These are <strong>extra settings</strong> you add to almost any field to control how it behaves — like rules written next to a column in the register.</p>
+    </div>
+    <table class="opts-table">
+      <tr><th>Option</th><th>What it means</th><th>School example</th></tr>
+      <tr><td class="optcode">null=True</td><td>Database can store empty (no value)</td><td>Middle name may not exist</td></tr>
+      <tr><td class="optcode">blank=True</td><td>Form can be submitted empty</td><td>Hobby is optional to fill</td></tr>
+      <tr><td class="optcode">default=...</td><td>Auto-fills a value if none given</td><td>New student's attendance defaults to Present</td></tr>
+      <tr><td class="optcode">unique=True</td><td>No two rows can have the same value</td><td>No two students share a roll number</td></tr>
+      <tr><td class="optcode">help_text=""</td><td>Shows a small hint in the admin form</td><td>"Enter your 10-digit phone number"</td></tr>
+    </table>
+    <div class="code-block">
+      <div class="code-top"><span class="lang-tag lang-python">python</span><span class="code-file">models.py</span></div>
+      <div class="code-body">    middle_name = models.<span class="imp">CharField</span>(max_length=<span class="num">50</span>, null=<span class="kw">True</span>, blank=<span class="kw">True</span>)
+    roll_number = models.<span class="imp">IntegerField</span>(unique=<span class="kw">True</span>)</div>
+    </div>
+    <div class="tip blue"><strong>Tip:</strong> <span style="font-family:'Fira Code',monospace">null</span> is about the database, <span style="font-family:'Fira Code',monospace">blank</span> is about the form. For text fields, it's common to use both together instead of just <span style="font-family:'Fira Code',monospace">null=True</span>.</div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-title">You've learned all 10 <span>Model Field</span> types! 🎉</div>
+  <p>Text → Number → Boolean → Date &amp; Time → File &amp; Image → Email &amp; URL → Auto &amp; ID → Choice → Relationship → Field Options</p>
+  <div class="chips">
+    <span class="chip purple">CharField</span>
+    <span class="chip purple">TextField</span>
+    <span class="chip orange">IntegerField</span>
+    <span class="chip orange">FloatField</span>
+    <span class="chip orange">DecimalField</span>
+    <span class="chip pink">BooleanField</span>
+    <span class="chip cyan">DateField</span>
+    <span class="chip cyan">TimeField</span>
+    <span class="chip cyan">DateTimeField</span>
+    <span class="chip green">FileField</span>
+    <span class="chip green">ImageField</span>
+    <span class="chip blue">EmailField</span>
+    <span class="chip blue">URLField</span>
+    <span class="chip yellow">AutoField</span>
+    <span class="chip pink">ForeignKey</span>
+    <span class="chip pink">ManyToManyField</span>
+    <span class="chip pink">OneToOneField</span>
+  </div>
+</footer>
+
+</body>
+</html>
